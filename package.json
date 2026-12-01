@@ -1,7 +1,7 @@
 {
-  "name": "diagrama-de-interaccion",
-  "version": "1.0.0",
-  "description": "",
+  "name": "columna-lab-nsr10",
+  "version": "0.1.0",
+  "description": "Laboratorio académico de columnas rectangulares NSR-10",
   "main": "index.js",
   "directories": {
     "doc": "docs",
