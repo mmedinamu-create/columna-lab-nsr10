@@ -24,7 +24,11 @@ Modificar parámetros del panel izquierdo, navegar entre módulos, seleccionar p
 
 ## GitHub Pages
 
-El repositorio Git local contiene commits por grupos de módulos. No se configuró un remoto ni se publicó en una cuenta de GitHub.
+Aplicación: https://mmedinamu-create.github.io/columna-lab-nsr10/
+
+Repositorio: https://github.com/mmedinamu-create/columna-lab-nsr10
+
+GitHub Pages está configurado con GitHub Actions. El repositorio contiene commits por grupos de módulos. Para reproducir la publicación en otra cuenta:
 
 1. Crear un repositorio propio y subir este proyecto, conservando `.gitignore`.
 2. En Settings → Pages, seleccionar GitHub Actions.
