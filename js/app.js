@@ -213,7 +213,7 @@ function render() {
       "LÍMITE AXIAL DE DISEÑO",
       fmt(a.Pmax / 1000, 0),
       "kN",
-      "0.75 · φ · Po · C.10-2",
+      "0.80 · φ · Po · C.10-2",
     ],
     [
       "CONFINAMIENTO X",

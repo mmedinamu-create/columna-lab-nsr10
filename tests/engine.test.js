@@ -60,7 +60,7 @@ test("compresión, tracción y límite axial NSR independientes", () => {
     Po = 0.85 * 28 * (360000 - As) + 420 * As;
   close(a.As, As);
   close(a.Po, Po);
-  close(a.Pmax, 0.75 * 0.65 * Po);
+  close(a.Pmax, 0.8 * 0.65 * Po);
   close(uniform(s, true).P, -420 * As);
   close(analyze(s, 1e8).P, Po);
 });

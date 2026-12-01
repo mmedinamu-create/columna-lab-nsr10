@@ -35,7 +35,7 @@ export function characteristics(s, angle = 0) {
     { name: "Compresión uniforme", condition: "ε uniforme; Po", ...uniform(s) },
     {
       name: "Límite axial de diseño",
-      condition: "φPn = 0.75·0.65·Po",
+      condition: "φPn = 0.80·0.65·Po",
       ...analyze(s, cc, angle),
     },
     {

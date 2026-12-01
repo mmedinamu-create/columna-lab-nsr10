@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import vm from "node:vm";
 import { defaults } from "../js/state.js";
-import { analyze } from "../js/section-analysis.js";
+import { analyze, axial } from "../js/section-analysis.js";
 
 // Motor embebido en interaccion.html (herramienta independiente de un solo archivo)
 const html = readFileSync(new URL("../interaccion.html", import.meta.url), "utf8");
@@ -86,6 +86,16 @@ test("interacción: coincide con analyze() de Columna Lab (simétrica y asimétr
     }
   }
   assert.ok(compared > 200, `solo ${compared} comparaciones`);
+});
+
+test("interacción: φPn,max = 0.80·0.65·Po (C.10.3.6.2) igual en ambos motores", () => {
+  const S = { ...apunte, b: 600, h: 600, fc: 28, cover: 50, mode: "perim", nx: 6, ny: 6 };
+  const bars = PM.buildBars(S);
+  const s = { ...structuredClone(defaults), b: 600, h: 600, fc: 28, fy: 420, Es: 200000,
+    customBars: bars.map(({ x, y, d, A }) => ({ x, y, d, A })) };
+  const C = PM.curve(S, bars, "X"), ax = axial(s);
+  close(ax.Pmax / 1e3, C.phiPnmax, 1e-9);
+  close(ax.Pmax, 0.8 * 0.65 * ax.Po, 1e-6);
 });
 
 test("interacción: rayo sobre la curva de diseño da D/C = 1 y escala lineal", () => {

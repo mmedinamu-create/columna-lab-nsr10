@@ -9,7 +9,7 @@ import {
 export function axial(s, bars = reinforcement(s)) {
   const As = bars.reduce((a, b) => a + b.A, 0),
     Po = 0.85 * s.fc * (s.b * s.h - As) + s.fy * As;
-  return { As, Po, Pt: -s.fy * As, Pmax: 0.75 * 0.65 * Po };
+  return { As, Po, Pt: -s.fy * As, Pmax: 0.8 * 0.65 * Po };
 }
 export function analyze(s, c, angle = 0) {
   if (!(c > 0) || !Number.isFinite(c))

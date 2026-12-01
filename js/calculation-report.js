@@ -83,7 +83,7 @@ export function report(s, p) {
     step(
       "Reducción de resistencia y límite axial",
       "C.9.3.2; C.10.3.3–C.10.3.6.2",
-      `<div class="formula">εy=fy/Es=${fmt(s.fy / s.Es, 6)}; φ=${fmt(p.phi, 4)}<br>Po = 0.85fc(Ag−Ast)+fyAst = ${fmt(a.Po / 1000)} kN<br>φPn,max = 0.75·0.65·Po = ${fmt(a.Pmax / 1000)} kN<br>φPn (limitado) = ${fmt(p.designP / 1000)} kN<br>φMnx = ${fmt(p.designMx / 1e6)}; φMny = ${fmt(p.designMy / 1e6)} kN·m</div><p>El límite axial es una restricción normativa distinta del estado físico de compresión uniforme. Siguiente paso: verificar combinaciones, esbeltez, cortante y detallado.</p>`,
+      `<div class="formula">εy=fy/Es=${fmt(s.fy / s.Es, 6)}; φ=${fmt(p.phi, 4)}<br>Po = 0.85fc(Ag−Ast)+fyAst = ${fmt(a.Po / 1000)} kN<br>φPn,max = 0.80·0.65·Po = ${fmt(a.Pmax / 1000)} kN<br>φPn (limitado) = ${fmt(p.designP / 1000)} kN<br>φMnx = ${fmt(p.designMx / 1e6)}; φMny = ${fmt(p.designMy / 1e6)} kN·m</div><p>El límite axial es una restricción normativa distinta del estado físico de compresión uniforme. Siguiente paso: verificar combinaciones, esbeltez, cortante y detallado.</p>`,
     ) +
     step(
       "Verificaciones disponibles",
