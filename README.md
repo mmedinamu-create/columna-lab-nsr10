@@ -4,6 +4,10 @@ Aplicación académica estática para explorar columnas rectangulares de concret
 
 **Estado: versión funcional de alcance parcial. No es todavía la plataforma integral descrita en la especificación.** Permite análisis seccional uniaxial/biaxial, confinamiento DMO/DES, geometría, detallado ilustrativo, revisión parcial de cortante/nudos/esbeltez y memoria imprimible. El panel no emite aprobación global con verificaciones pendientes.
 
+## Diagrama P–M rápido (`interaccion.html`)
+
+Herramienta independiente de un solo archivo: se abre con doble clic (no requiere servidor ni `npm`). Se definen las barras por perímetro, **por capas** (n barras, diámetro y d desde la cara superior, como en el cálculo manual) o en modo **libre** (clic en la planta o tabla x, y). Calcula el diagrama nominal y de diseño en X e Y (ambos signos si la sección es asimétrica), revisa combinaciones Pu–Mux–Muy (relación D/C radial, φMn a Pu constante, Bresler para biaxial) y muestra el **paso a paso** de cualquier c: εs, fs, F y momento por capa, con el esquema de deformaciones y fuerzas. Las combinaciones se pueden pegar desde Excel y los puntos del diagrama se copian para Excel. El motor se valida en `tests/interaccion.test.js` contra el cálculo manual del apunte (400×400, 2 capas 4#9) y contra `analyze()` de Columna Lab.
+
 ## Ejecutar en VS Code
 
 Requisito de desarrollo: Node.js 24 o compatible. Desde la carpeta del proyecto:
