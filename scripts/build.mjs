@@ -1,6 +1,6 @@
 ﻿import { mkdir, cp, copyFile } from "node:fs/promises";
 await mkdir("dist", { recursive: true });
-for (const path of ["index.html", "interaccion.html", "css", "js", "docs", "assets"])
+for (const path of ["index.html", "interaccion.html", "diseno-columna.html", "css", "js", "docs", "assets"])
   await cp(path, "dist/" + path, { recursive: true });
 for (const name of ["three", "plotly.js-dist-min", "katex"]) {
   await mkdir("dist/node_modules/" + name, { recursive: true });

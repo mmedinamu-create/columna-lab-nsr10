@@ -1,0 +1,1997 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Diseño completo de columnas NSR-10</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  /* Paleta: gris verdoso de obra, tinta pizarra verde, acento petróleo; violeta reservado al refuerzo transversal */
+  --paper: #eef1ef;
+  --panel: #ffffff;
+  --ink: #18211f;
+  --muted: #5c6a66;
+  --line: #d2dbd8;
+  --accent: #0d6e68;
+  --accent-soft: rgba(13, 110, 104, 0.10);
+  --steel: #38433f;
+  --steel-free: #b6c2be;
+  --tie: #6d4fc2;
+  --tie2: #4e3796;
+  --tie3: #9a7fe0;
+  --concrete: #e1e7e4;
+  --ok: #3d7f22;
+  --warn: #a5680f;
+  --bad: #b8322a;
+  --info: #4a5e5a;
+  --font-display: 'Barlow Semi Condensed', 'Arial Narrow', 'Roboto Condensed', sans-serif;
+  --font-body: 'IBM Plex Sans', 'Segoe UI', system-ui, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  /* Layout: barra lateral de entradas + área de trabajo en tarjetas (planta y P–M arriba, combinaciones, 3D y despiece, requisitos) */
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #0d1312; --panel: #141c1b; --ink: #e2ebe8; --muted: #95a6a1; --line: #283432;
+    --accent: #4cc3b8; --accent-soft: rgba(76, 195, 184, 0.14);
+    --steel: #c1ccc8; --steel-free: #4a5855; --tie: #a68cf2; --tie2: #8a6fe0; --tie3: #c3b0f7; --concrete: #212b29;
+    --ok: #8fd16a; --warn: #e2ad4a; --bad: #f06a5d; --info: #a0b5b0;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #0d1312; --panel: #141c1b; --ink: #e2ebe8; --muted: #95a6a1; --line: #283432;
+  --accent: #4cc3b8; --accent-soft: rgba(76, 195, 184, 0.14);
+  --steel: #c1ccc8; --steel-free: #4a5855; --tie: #a68cf2; --tie2: #8a6fe0; --tie3: #c3b0f7; --concrete: #212b29;
+  --ok: #8fd16a; --warn: #e2ad4a; --bad: #f06a5d; --info: #a0b5b0;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { margin: 0; }
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 14px;
+  line-height: 1.45;
+}
+h1, h2, h3 { font-family: var(--font-display); letter-spacing: 0.01em; text-wrap: balance; margin: 0; }
+h2 { font-size: 19px; font-weight: 600; }
+h3 { font-size: 15px; font-weight: 600; }
+.num, td.n, .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+button, input, select { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* Encabezado */
+.top {
+  display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: center; justify-content: space-between;
+  padding: 14px 20px; border-bottom: 1px solid var(--line); background: var(--panel);
+  position: sticky; top: 0; z-index: 20;
+}
+.brand h1 { font-size: 26px; font-weight: 700; line-height: 1.1; }
+.brand h1 span { color: var(--accent); }
+.brand p { margin: 2px 0 0; color: var(--muted); font-size: 13px; }
+.top-right { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.status {
+  display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 999px;
+  font-family: var(--font-display); font-weight: 700; font-size: 16px; letter-spacing: 0.03em;
+  border: 1.5px solid currentColor;
+}
+.status.ok { color: var(--ok); }
+.status.warn { color: var(--warn); }
+.status.bad { color: var(--bad); }
+.status small { font-family: var(--font-body); font-weight: 500; font-size: 12px; letter-spacing: 0; }
+.btn {
+  border: 1px solid var(--line); background: var(--panel); border-radius: 6px; padding: 6px 12px; cursor: pointer;
+}
+.btn:hover { border-color: var(--accent); color: var(--accent); }
+a.btn { display: inline-block; text-decoration: none; color: var(--ink); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--panel); }
+.btn.primary:hover { filter: brightness(1.08); color: var(--panel); }
+.btn.small { padding: 3px 8px; font-size: 12.5px; }
+
+/* Distribución general */
+.layout { display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: 16px; padding: 16px; align-items: start; }
+.inputs { display: flex; flex-direction: column; gap: 12px; position: sticky; top: 76px; max-height: calc(100vh - 92px); overflow-y: auto; padding-right: 4px; }
+.main { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.grid2 { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 16px; }
+.grid2.b { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
+@media (max-width: 1180px) { .grid2, .grid2.b { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 900px) {
+  .layout { grid-template-columns: minmax(0, 1fr); }
+  .inputs { position: static; max-height: none; overflow: visible; }
+  .top { position: static; }
+}
+
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; min-width: 0; }
+.card > header { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+.card .sub { color: var(--muted); font-size: 12.5px; margin: 0; }
+.hint { color: var(--muted); font-size: 12.5px; margin: 6px 0 0; }
+
+/* Formulario */
+fieldset.card { margin: 0; }
+fieldset.card legend { font-family: var(--font-display); font-size: 17px; font-weight: 600; padding: 0 4px; }
+.row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 10px; margin-top: 8px; }
+.row.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.row.one { grid-template-columns: minmax(0, 1fr); }
+.f { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.f label, .lbl { font-size: 12px; color: var(--muted); }
+.f input[type="number"], .f input[type="text"], .f select, table input {
+  width: 100%; padding: 5px 7px; border: 1px solid var(--line); border-radius: 6px; background: var(--panel);
+  font-family: var(--font-mono); font-size: 13px;
+}
+.f select { font-family: var(--font-body); }
+.f input:disabled { opacity: 0.55; }
+.f input:focus, .f select:focus, table input:focus { border-color: var(--accent); outline: none; box-shadow: 0 0 0 3px var(--accent-soft); }
+.check { display: flex; gap: 8px; align-items: center; font-size: 13px; margin-top: 8px; }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 7px; overflow: hidden; }
+.seg button { border: 0; background: transparent; padding: 5px 11px; cursor: pointer; font-size: 13px; border-right: 1px solid var(--line); }
+.seg button:last-child { border-right: 0; }
+.seg button[aria-pressed="true"] { background: var(--accent); color: var(--panel); font-weight: 600; }
+.seg.full { display: flex; width: 100%; }
+.seg.full button { flex: 1; }
+.note { font-size: 12px; color: var(--muted); margin: 8px 0 0; }
+.note b { color: var(--ink); font-weight: 600; }
+.meter { margin-top: 10px; }
+.meter .bar { position: relative; height: 8px; border-radius: 4px; background: var(--line); overflow: hidden; }
+.meter .bar i { position: absolute; top: 0; bottom: 0; left: 0; background: var(--accent); border-radius: 4px; }
+.meter .bar b { position: absolute; top: -2px; bottom: -2px; width: 2px; background: var(--ink); opacity: 0.5; }
+.meter .lab { display: flex; justify-content: space-between; font-size: 11.5px; color: var(--muted); margin-top: 3px; }
+details.bars summary { cursor: pointer; font-size: 12.5px; color: var(--accent); margin-top: 8px; }
+table.bt { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 6px; }
+table.bt th, table.bt td { padding: 3px 5px; border-bottom: 1px solid var(--line); text-align: right; }
+table.bt th:first-child, table.bt td:first-child { text-align: left; }
+.btns { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+
+/* Indicadores */
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(126px, 1fr)); gap: 10px; }
+.tile { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; position: relative; overflow: hidden; }
+.tile .k { font-size: 12px; color: var(--muted); }
+.tile .v { font-family: var(--font-mono); font-size: 19px; font-weight: 500; font-variant-numeric: tabular-nums; margin-top: 2px; }
+.tile .v small { font-size: 12px; color: var(--muted); font-family: var(--font-body); }
+.tile .s { font-size: 11.5px; color: var(--muted); }
+.tile.ok { box-shadow: inset 4px 0 0 var(--ok); }
+.tile.warn { box-shadow: inset 4px 0 0 var(--warn); }
+.tile.bad { box-shadow: inset 4px 0 0 var(--bad); }
+
+/* Planta */
+svg { display: block; width: 100%; height: auto; }
+.pl-conc { fill: var(--concrete); stroke: var(--ink); stroke-width: 1.4; }
+.pl-cover { fill: none; stroke: var(--muted); stroke-width: 0.8; stroke-dasharray: 4 3; opacity: 0.7; }
+.pl-tie { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.pl-tie.hoop { stroke: var(--tie); }
+.pl-tie.inner { stroke: var(--tie2); }
+.pl-tie.xtie { stroke: var(--tie3); }
+.pl-bar circle { fill: var(--steel); stroke: var(--panel); stroke-width: 1; }
+.pl-bar.free circle { fill: var(--steel-free); stroke: var(--muted); stroke-dasharray: 2 2; }
+.pl-bar.bad circle { stroke: var(--bad); stroke-width: 2.4; stroke-dasharray: none; }
+.pl-bar.click { cursor: pointer; }
+.pl-bar.click:hover circle, .pl-bar.hl circle { stroke: var(--accent); stroke-width: 2.6; stroke-dasharray: none; }
+.pl-id { font-family: var(--font-mono); font-size: 9.5px; fill: var(--muted); text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+.dim { stroke: var(--muted); stroke-width: 0.9; fill: none; }
+.dim-t { font-family: var(--font-mono); font-size: 11px; fill: var(--ink); text-anchor: middle; }
+.axis-l { stroke: var(--accent); stroke-width: 1.2; stroke-dasharray: 6 4; }
+.axis-t { font-family: var(--font-display); font-size: 12px; font-weight: 600; fill: var(--accent); }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 12px; color: var(--muted); align-items: center; }
+.legend i { display: inline-block; width: 12px; height: 12px; border-radius: 50%; vertical-align: -2px; margin-right: 5px; }
+.legend i.sup { background: var(--steel); }
+.legend i.free { background: var(--steel-free); border: 1px dashed var(--muted); }
+.legend i.bad { background: var(--steel-free); border: 2px solid var(--bad); }
+.legend i.ln { border-radius: 2px; height: 4px; width: 16px; vertical-align: 2px; }
+.ties-list { list-style: none; padding: 0; margin: 8px 0 0; display: grid; gap: 4px; font-size: 12.5px; }
+.ties-list li { display: flex; gap: 8px; align-items: baseline; }
+.ties-list .mk { font-family: var(--font-mono); font-weight: 500; min-width: 28px; }
+.sw { display: inline-block; width: 14px; height: 4px; border-radius: 2px; vertical-align: 3px; }
+
+/* Diagrama P-M */
+.pm-grid { stroke: var(--line); stroke-width: 1; }
+.pm-axis { stroke: var(--muted); stroke-width: 1.2; }
+.pm-tick { font-family: var(--font-mono); font-size: 11px; fill: var(--muted); }
+.pm-lab { font-family: var(--font-body); font-size: 12px; fill: var(--muted); }
+.pm-safe { fill: var(--accent-soft); stroke: none; }
+.pm-nom { fill: none; stroke: var(--muted); stroke-width: 1.6; stroke-dasharray: 6 4; }
+.pm-des { fill: none; stroke: var(--accent); stroke-width: 2.4; stroke-linejoin: round; }
+.pm-tr { fill: none; stroke: var(--tie); stroke-width: 3.2; stroke-linecap: round; }
+.pm-mk { fill: var(--panel); stroke: var(--accent); stroke-width: 1.6; }
+.pm-mk-t { font-family: var(--font-mono); font-size: 10.5px; fill: var(--ink); }
+.pm-pt { stroke: var(--panel); stroke-width: 1.5; cursor: pointer; }
+.pm-pt.ok { fill: var(--ok); }
+.pm-pt.bad { fill: var(--bad); }
+.pm-pt0 { fill: none; stroke: var(--muted); stroke-width: 1.2; }
+.pm-arrow { stroke: var(--muted); stroke-width: 1; fill: none; }
+.pm-pt-t { font-family: var(--font-body); font-size: 11px; fill: var(--ink); pointer-events: none; }
+.pm-ray { stroke: var(--ink); stroke-width: 1; stroke-dasharray: 3 3; fill: none; opacity: 0.7; }
+.pm-cap { fill: var(--panel); stroke: var(--ink); stroke-width: 1.4; }
+.tip {
+  position: fixed; z-index: 50; pointer-events: none; background: var(--panel); border: 1px solid var(--line);
+  border-radius: 8px; padding: 8px 10px; font-size: 12px; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.16); max-width: 280px; display: none;
+}
+.tip b { font-family: var(--font-display); font-size: 14px; }
+.tip .mono { font-size: 11.5px; }
+
+/* Tablas */
+.tbl-wrap { overflow-x: auto; }
+table.res { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 820px; }
+table.res th { font-size: 11.5px; font-weight: 600; color: var(--muted); text-align: right; padding: 6px 6px; border-bottom: 1.5px solid var(--line); white-space: nowrap; }
+table.res th.l, table.res td.l { text-align: left; }
+table.res td { padding: 4px 5px; border-bottom: 1px solid var(--line); text-align: right; white-space: nowrap; }
+table.res td input { width: 68px; text-align: right; }
+table.res td input.nm { width: 128px; text-align: left; font-family: var(--font-body); }
+table.res td input.r12 { width: 56px; }
+.chip { display: inline-block; font-size: 11px; font-weight: 600; letter-spacing: 0.02em; padding: 2px 8px; border-radius: 999px; border: 1px solid currentColor; white-space: nowrap; }
+.chip.ok { color: var(--ok); }
+.chip.warn { color: var(--warn); }
+.chip.bad { color: var(--bad); }
+.chip.info { color: var(--info); }
+td.dc { font-weight: 600; }
+td.dc.bad { color: var(--bad); }
+td.dc.ok { color: var(--ok); }
+.x { border: 0; background: transparent; color: var(--muted); cursor: pointer; font-size: 16px; padding: 0 4px; }
+.x:hover { color: var(--bad); }
+
+/* Vista 3D */
+.v3 { position: relative; height: 560px; border-radius: 8px; overflow: hidden; background:
+  linear-gradient(var(--line) 1px, transparent 1px) 0 0 / 28px 28px,
+  linear-gradient(90deg, var(--line) 1px, transparent 1px) 0 0 / 28px 28px, var(--panel); }
+.v3 canvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; }
+.v3 canvas:active { cursor: grabbing; }
+.v3 .labels { position: absolute; inset: 0; pointer-events: none; }
+.v3 .lb { position: absolute; transform: translate(-50%, -50%); font-family: var(--font-mono); font-size: 11px; color: var(--ink);
+  background: color-mix(in srgb, var(--panel) 82%, transparent); padding: 1px 5px; border-radius: 4px; white-space: nowrap; border: 1px solid var(--line); }
+.v3 .lb.acc { color: var(--accent); border-color: var(--accent); }
+.v3 .lb.tie { color: var(--tie); border-color: var(--tie); }
+.v3 .badge { position: absolute; left: 10px; top: 10px; }
+.v3 .fallback { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; padding: 20px; color: var(--muted); }
+.v3-ctl { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; margin-top: 10px; font-size: 12.5px; }
+.v3-ctl label { display: inline-flex; gap: 5px; align-items: center; }
+
+/* Estribos en alzado */
+.elev-wrap { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 14px; align-items: start; }
+@media (max-width: 520px) { .elev-wrap { grid-template-columns: minmax(0, 1fr); } }
+.el-col { fill: var(--concrete); stroke: var(--ink); stroke-width: 1.2; }
+.el-zone { fill: var(--accent-soft); }
+.el-splice { fill: url(#hatch); }
+.el-tie { stroke: var(--tie); stroke-width: 1.6; }
+.el-bar { stroke: var(--steel); stroke-width: 1.4; }
+.el-bar2 { stroke: var(--accent); stroke-width: 1.4; }
+.el-t { font-family: var(--font-mono); font-size: 10px; fill: var(--muted); }
+.el-t2 { font-family: var(--font-body); font-size: 10.5px; fill: var(--ink); }
+.dist { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; }
+.dist li { display: grid; grid-template-columns: 14px minmax(0, 1fr); gap: 8px; font-size: 13px; }
+.dist li i { width: 10px; height: 10px; border-radius: 2px; margin-top: 4px; background: var(--accent-soft); border: 1px solid var(--accent); }
+.dist li i.c { background: transparent; border: 1px solid var(--muted); }
+.dist li i.s { background: repeating-linear-gradient(45deg, var(--accent) 0 2px, transparent 2px 5px); }
+.dist .mono { font-size: 12.5px; }
+.callout { margin-top: 10px; padding: 8px 10px; border-left: 3px solid var(--accent); background: var(--accent-soft); font-family: var(--font-mono); font-size: 12.5px; border-radius: 0 6px 6px 0; overflow-wrap: anywhere; }
+table.sch { width: 100%; border-collapse: collapse; font-size: 12.5px; margin-top: 12px; }
+table.sch th { font-size: 11.5px; color: var(--muted); font-weight: 600; text-align: right; border-bottom: 1.5px solid var(--line); padding: 5px 6px; }
+table.sch td { text-align: right; border-bottom: 1px solid var(--line); padding: 4px 6px; }
+table.sch th.l, table.sch td.l { text-align: left; }
+table.sch tfoot td { font-weight: 600; border-bottom: 0; }
+
+/* Requisitos */
+.wgroups { display: grid; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); gap: 10px 18px; }
+.wgroup h3 { margin: 6px 0 6px; color: var(--muted); font-size: 14px; text-transform: uppercase; letter-spacing: 0.06em; }
+.wlist { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.wlist li { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 8px; font-size: 13px; padding: 6px 8px; border-radius: 6px; border: 1px solid var(--line); }
+.wlist li.err { border-color: color-mix(in srgb, var(--bad) 45%, var(--line)); background: color-mix(in srgb, var(--bad) 7%, transparent); }
+.wlist li.warn { border-color: color-mix(in srgb, var(--warn) 45%, var(--line)); background: color-mix(in srgb, var(--warn) 7%, transparent); }
+.wlist .cl { font-family: var(--font-mono); font-size: 11.5px; color: var(--muted); display: block; margin-top: 2px; }
+.wfilter { display: flex; gap: 6px; flex-wrap: wrap; }
+.counts { display: flex; gap: 6px; flex-wrap: wrap; }
+footer.foot { color: var(--muted); font-size: 12px; padding: 0 20px 24px; max-width: 980px; }
+
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <h1>Diseño completo de columnas <span>NSR-10</span></h1>
+    <p>Diagrama Pn–Mn por compatibilidad de deformaciones, esbeltez, estribos y detallado según el Título C</p>
+  </div>
+  <div class="top-right">
+    <div id="status" class="status ok" role="status">CUMPLE</div>
+    <a class="btn" href="interaccion.html">Diagrama P–M</a>
+    <a class="btn" href="index.html">Columna Lab</a>
+    <button class="btn" id="btnCopy" type="button">Copiar resumen</button>
+    <button class="btn" id="btnReset" type="button">Restablecer ejemplo</button>
+  </div>
+</header>
+
+<div class="layout">
+  <aside class="inputs" aria-label="Datos de entrada">
+    <fieldset class="card">
+      <legend>Materiales y sistema</legend>
+      <div class="row three">
+        <div class="f"><label for="in-fc">f′c (MPa)</label><input id="in-fc" type="number" step="1" min="10" data-k="fc"></div>
+        <div class="f"><label for="in-fy">fy (MPa)</label><input id="in-fy" type="number" step="10" min="200" data-k="fy"></div>
+        <div class="f"><label for="in-fyt">fyt (MPa)</label><input id="in-fyt" type="number" step="10" min="200" data-k="fyt"></div>
+      </div>
+      <div class="row">
+        <div class="f"><label for="in-ec">Ec (MPa)</label><input id="in-ec" type="number" step="100" data-k="Ec"></div>
+        <div class="f"><label for="in-dmax">Agregado máx. (mm)</label>
+          <select id="in-dmax" data-k="dmax"><option value="12.7">12.7 (1/2")</option><option value="19">19 (3/4")</option><option value="25.4">25.4 (1")</option><option value="38">38 (1-1/2")</option></select></div>
+      </div>
+      <label class="check"><input id="in-ecauto" type="checkbox" data-k="ecAuto"> Ec = 4700√f′c (C.8.5.1)</label>
+      <div class="lbl" style="margin-top:10px">Capacidad de disipación de energía</div>
+      <div class="seg full" role="group" aria-label="Capacidad de disipación">
+        <button type="button" data-seg="level" data-v="DES">DES</button>
+        <button type="button" data-seg="level" data-v="DMO">DMO</button>
+        <button type="button" data-seg="level" data-v="DMI">DMI</button>
+      </div>
+      <label class="check"><input id="in-exp" type="checkbox" data-k="exposed"> Expuesta a la intemperie o en contacto con el suelo</label>
+    </fieldset>
+
+    <fieldset class="card">
+      <legend>Sección</legend>
+      <div class="seg full" role="group" aria-label="Forma de la sección">
+        <button type="button" data-seg="shape" data-v="rect">Rectangular</button>
+        <button type="button" data-seg="shape" data-v="circ">Circular</button>
+      </div>
+      <div class="row three only-rect">
+        <div class="f"><label for="in-b">b, dir. X (mm)</label><input id="in-b" type="number" step="50" min="150" data-k="b"></div>
+        <div class="f"><label for="in-h">h, dir. Y (mm)</label><input id="in-h" type="number" step="50" min="150" data-k="h"></div>
+        <div class="f"><label for="in-cov">Recubrimiento (mm)</label><input id="in-cov" type="number" step="5" min="20" data-k="cover"></div>
+      </div>
+      <div class="row only-circ">
+        <div class="f"><label for="in-D">D (mm)</label><input id="in-D" type="number" step="50" min="200" data-k="D"></div>
+        <div class="f"><label for="in-cov2">Recubrimiento (mm)</label><input id="in-cov2" type="number" step="5" min="20" data-k="cover"></div>
+      </div>
+      <p class="note">Recubrimiento libre medido hasta la cara exterior del estribo o espiral.</p>
+    </fieldset>
+
+    <fieldset class="card">
+      <legend>Refuerzo longitudinal</legend>
+      <div class="row only-rect">
+        <div class="f"><label for="in-nx">Barras por cara en X</label><input id="in-nx" type="number" step="1" min="2" max="14" data-k="nx"></div>
+        <div class="f"><label for="in-ny">Barras por cara en Y</label><input id="in-ny" type="number" step="1" min="2" max="14" data-k="ny"></div>
+        <div class="f"><label for="in-bc">Barra en esquinas</label><select id="in-bc" data-k="barCorner" class="barsel"></select></div>
+        <div class="f"><label for="in-bm">Barras intermedias</label><select id="in-bm" data-k="barMid" class="barsel"></select></div>
+      </div>
+      <div class="row only-circ">
+        <div class="f"><label for="in-nc">Número de barras</label><input id="in-nc" type="number" step="1" min="4" max="40" data-k="nCirc"></div>
+        <div class="f"><label for="in-bcc">Barra</label><select id="in-bcc" data-k="barCirc" class="barsel"></select></div>
+      </div>
+      <div class="meter" id="rhoMeter"></div>
+      <details class="bars">
+        <summary>Tabla de barras (NTC 2289)</summary>
+        <table class="bt" id="barTable"></table>
+      </details>
+    </fieldset>
+
+    <fieldset class="card">
+      <legend>Estribos</legend>
+      <div class="row">
+        <div class="f"><label for="in-tb">Barra del estribo</label><select id="in-tb" data-k="tieBar" class="tiesel"></select></div>
+        <div class="f only-rect"><label for="in-im">Amarre interior</label>
+          <select id="in-im" data-k="innerMode"><option value="crossties">Ganchos suplementarios</option><option value="hoops">Estribos interiores</option></select></div>
+        <div class="f only-circ"><label for="in-tt">Tipo</label>
+          <select id="in-tt" data-k="transType"><option value="ties">Estribo circular</option><option value="spiral">Espiral</option></select></div>
+      </div>
+      <div class="btns only-rect">
+        <button class="btn small" type="button" id="supAll">Amarrar todas</button>
+        <button class="btn small" type="button" id="supAlt">Alternas (mínimo)</button>
+        <button class="btn small" type="button" id="supNone">Solo esquinas</button>
+      </div>
+      <p class="note only-rect">También puede hacer clic en cualquier barra intermedia de la planta.</p>
+      <div class="row">
+        <div class="f"><label for="in-lo">lo, zona confinada (mm)</label><input id="in-lo" type="number" step="50" min="0" data-k="lo"></div>
+        <div class="f"><label for="in-s1"><span class="pitch-lbl">s₁</span> en lo (mm)</label><input id="in-s1" type="number" step="5" min="25" data-k="s1"></div>
+        <div class="f"><label for="in-s2"><span class="pitch-lbl">s₂</span> zona central (mm)</label><input id="in-s2" type="number" step="5" min="25" data-k="s2"></div>
+        <div class="f not-spiral"><label for="in-first">Primer estribo (mm)</label><input id="in-first" type="number" step="5" min="10" data-k="first"></div>
+      </div>
+      <div class="row one">
+        <div class="f"><label for="in-spl">Empalme del refuerzo longitudinal</label>
+          <select id="in-spl" data-k="splice"><option value="lap">Traslapo clase B en la mitad central</option><option value="mech">Empalme mecánico</option></select></div>
+      </div>
+      <div class="btns"><button class="btn small primary" type="button" id="btnSuggest">Ajustar separaciones a NSR-10</button></div>
+      <p class="note" id="tieLimits"></p>
+    </fieldset>
+
+    <fieldset class="card">
+      <legend>Altura y apoyos</legend>
+      <div class="row">
+        <div class="f"><label for="in-lu">Altura libre lu (m)</label><input id="in-lu" type="number" step="0.05" min="0.5" data-k="lu"></div>
+        <div class="f"><label for="in-k">k (β) longitud efectiva</label><input id="in-k" type="number" step="0.05" min="0.3" data-k="k"></div>
+      </div>
+      <div class="row one">
+        <div class="f"><label for="in-sup">Condición de apoyo</label><select id="in-sup" data-k="support"></select></div>
+      </div>
+      <div class="row">
+        <div class="f"><label for="in-br">Pórtico</label>
+          <select id="in-br" data-k="bracedSel"><option value="1">Arriostrado (sin desplazamiento)</option><option value="0">No arriostrado</option></select></div>
+        <div class="f"><label for="in-bd">βdns (carga sostenida)</label><input id="in-bd" type="number" step="0.05" min="0" max="1" data-k="betadns"></div>
+        <div class="f only-sway"><label for="in-ds">δs (de análisis P–Δ)</label><input id="in-ds" type="number" step="0.05" min="1" data-k="deltas"></div>
+      </div>
+      <p class="note" id="slNote"></p>
+    </fieldset>
+  </aside>
+
+  <main class="main">
+    <section class="tiles" id="tiles" aria-label="Resumen"></section>
+
+    <div class="grid2">
+      <section class="card" aria-labelledby="h-plan">
+        <header>
+          <h2 id="h-plan">Planta</h2>
+          <div class="legend"><span><i class="sup"></i>amarrada</span><span><i class="free"></i>sin amarre</span><span><i class="bad"></i>incumple</span></div>
+        </header>
+        <svg id="plan" viewBox="0 0 400 400" role="img" aria-label="Planta de la columna con barras y estribos"></svg>
+        <ul class="ties-list" id="tieList"></ul>
+      </section>
+
+      <section class="card" aria-labelledby="h-pm">
+        <header>
+          <h2 id="h-pm">Diagrama de interacción Pn–Mn</h2>
+          <div class="seg" role="group" aria-label="Sentido de análisis">
+            <button type="button" data-seg="dir" data-v="X">Flexión en X (Mux)</button>
+            <button type="button" data-seg="dir" data-v="Y">Flexión en Y (Muy)</button>
+          </div>
+        </header>
+        <svg id="pm" viewBox="0 0 640 470" role="img" aria-label="Diagrama de interacción nominal y de diseño con los puntos de demanda"></svg>
+        <div class="legend" style="margin-top:6px">
+          <span><i class="ln" style="background:var(--muted)"></i>Nominal (Pn, Mn)</span>
+          <span><i class="ln" style="background:var(--accent)"></i>Diseño (φPn, φMn)</span>
+          <span><i class="ln" style="background:var(--tie)"></i>Zona de transición de φ</span>
+          <span><i style="background:var(--ok)"></i>Demanda dentro</span>
+          <span><i style="background:var(--bad)"></i>Demanda fuera</span>
+        </div>
+      </section>
+    </div>
+
+    <section class="card" aria-labelledby="h-comb">
+      <header>
+        <div>
+          <h2 id="h-comb">Combinaciones de carga</h2>
+          <p class="sub">Pu positivo en compresión. M1/M2 positivo en curvatura simple (C.10.10). Mc incluye la magnificación por esbeltez.</p>
+        </div>
+        <button class="btn small" type="button" id="addCombo">Agregar combinación</button>
+      </header>
+      <div class="tbl-wrap">
+        <table class="res" id="combos">
+          <thead>
+            <tr>
+              <th class="l">Combinación</th><th>Pu (kN)</th><th>Mux (kN·m)</th><th>Muy (kN·m)</th><th>M1/M2</th>
+              <th>δ</th><th>Mc (kN·m)</th><th>φPn (kN)</th><th>φMn (kN·m)</th><th>D/C X</th><th>D/C Y</th><th>D/C biaxial</th><th>Estado</th><th></th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <p class="hint" id="combNote"></p>
+    </section>
+
+    <div class="grid2 b">
+      <section class="card" aria-labelledby="h-3d">
+        <header>
+          <h2 id="h-3d">Vista isométrica del refuerzo</h2>
+          <div class="seg" role="group" aria-label="Vista">
+            <button type="button" data-view="iso" aria-pressed="true">Isométrica</button>
+            <button type="button" data-view="front" aria-pressed="false">Frontal</button>
+            <button type="button" data-view="top" aria-pressed="false">Superior</button>
+          </div>
+        </header>
+        <div class="v3" id="v3"><canvas id="c3d" aria-label="Modelo 3D del refuerzo de la columna"></canvas><div class="labels" id="lab3d"></div><div class="badge" id="badge3d"></div></div>
+        <div class="v3-ctl">
+          <label><input type="checkbox" id="t-conc" checked> Concreto</label>
+          <label><input type="checkbox" id="t-lab" checked> Cotas y marcas</label>
+          <label><input type="checkbox" id="t-up" checked> Barras del piso superior</label>
+          <span class="hint" style="margin:0">Arrastre para girar · rueda para acercar · Shift + arrastre para desplazar</span>
+        </div>
+      </section>
+
+      <section class="card" aria-labelledby="h-dist">
+        <header><h2 id="h-dist">Distribución de estribos y despiece</h2></header>
+        <div class="elev-wrap">
+          <svg id="elev" viewBox="0 0 200 460" role="img" aria-label="Alzado con la posición de los estribos"></svg>
+          <div>
+            <ul class="dist" id="dist"></ul>
+            <div class="callout" id="distText"></div>
+            <p class="note" id="spliceNote"></p>
+          </div>
+        </div>
+        <div class="tbl-wrap"><table class="sch" id="sched"></table></div>
+      </section>
+    </div>
+
+    <section class="card" aria-labelledby="h-nsr">
+      <header>
+        <h2 id="h-nsr">Requisitos NSR-10 para columnas</h2>
+        <div class="counts" id="wcounts"></div>
+      </header>
+      <div class="wgroups" id="wgroups"></div>
+    </section>
+  </main>
+</div>
+<footer class="foot">
+  Hipótesis: compatibilidad de deformaciones con εcu = 0.003, bloque rectangular 0.85f′c en a = β₁c, acero elastoplástico (Es = 200 000 MPa),
+  φ según C.9.3.2 (0.65 estribos, 0.75 espiral, 0.90 controlada por tracción, transición lineal en εt) y Pn,max según C.10.3.6.
+  Esbeltez por magnificación de momentos (C.10.10); flexión biaxial por carga recíproca de Bresler. Herramienta de apoyo: el diseño final debe revisarlo un ingeniero responsable.
+  Otras herramientas del proyecto: <a href="interaccion.html">Diagrama P–M rápido</a> (barras por capas o libres) y <a href="index.html">Columna Lab</a>.
+</footer>
+<div class="tip" id="tip"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+/* Motor de cálculo — columnas de concreto reforzado, NSR-10 (Título C, base ACI 318-08)
+   Unidades internas: mm, N, MPa. Salidas en kN y kN·m. Compresión positiva. */
+(function (root) {
+  'use strict';
+
+  const BARS = [
+    { k: '#2', inch: '1/4"', d: 6.4, A: 32 },
+    { k: '#3', inch: '3/8"', d: 9.5, A: 71 },
+    { k: '#4', inch: '1/2"', d: 12.7, A: 129 },
+    { k: '#5', inch: '5/8"', d: 15.9, A: 199 },
+    { k: '#6', inch: '3/4"', d: 19.1, A: 284 },
+    { k: '#7', inch: '7/8"', d: 22.2, A: 387 },
+    { k: '#8', inch: '1"', d: 25.4, A: 510 },
+    { k: '#9', inch: '1-1/8"', d: 28.7, A: 645 },
+    { k: '#10', inch: '1-1/4"', d: 32.3, A: 819 },
+    { k: '#11', inch: '1-3/8"', d: 35.8, A: 1006 },
+    { k: '#14', inch: '1-3/4"', d: 43.0, A: 1452 },
+    { k: '#18', inch: '2-1/4"', d: 57.3, A: 2581 }
+  ];
+  BARS.forEach(b => { b.w = b.A * 0.00785; }); // kg/m
+  const bar = k => BARS.find(b => b.k === k) || BARS[5];
+  const ES = 200000, ECU = 0.003;
+
+  const SUPPORTS = {
+    'braced-1': { label: 'Pórtico arriostrado, k = 1.0 (conservador)', k: 1.0, braced: true },
+    'ff': { label: 'Empotrado–empotrado sin desplazamiento, k = 0.65', k: 0.65, braced: true },
+    'fp': { label: 'Empotrado–articulado sin desplazamiento, k = 0.80', k: 0.80, braced: true },
+    'pp': { label: 'Articulado–articulado, k = 1.0', k: 1.0, braced: true },
+    'ff-sway': { label: 'Empotrado–empotrado con desplazamiento, k = 1.2', k: 1.2, braced: false },
+    'fp-sway': { label: 'Empotrado–articulado con desplazamiento, k = 2.0', k: 2.0, braced: false },
+    'cant': { label: 'Empotrado–libre (voladizo), k = 2.1', k: 2.1, braced: false },
+    'custom': { label: 'Personalizado: ingresar k (β)', k: null, braced: null }
+  };
+
+  function beta1(fc) {
+    if (fc <= 28) return 0.85;
+    if (fc >= 55) return 0.65;
+    return 0.85 - 0.05 * (fc - 28) / 7;
+  }
+
+  /* ---------- Sección: barras y estribos ---------- */
+  function buildSection(S) {
+    const tb = bar(S.tieBar), dt = tb.d;
+    const sec = { shape: S.shape, bars: [], dt, tie: tb, cover: S.cover, spiral: S.shape === 'circ' && S.transType === 'spiral' };
+    if (S.shape === 'rect') {
+      const b = S.b, h = S.h, nx = Math.max(2, S.nx | 0), ny = Math.max(2, S.ny | 0);
+      const bc = bar(S.barCorner), bm = bar(S.barMid);
+      Object.assign(sec, { b, h, nx, ny, Ag: b * h, bc, bm });
+      const xc = b / 2 - S.cover - dt - bc.d / 2, yc = h / 2 - S.cover - dt - bc.d / 2;
+      const xm = b / 2 - S.cover - dt - bm.d / 2, ym = h / 2 - S.cover - dt - bm.d / 2;
+      Object.assign(sec, { xc, yc, xm, ym });
+      const L = [];
+      const xi = i => -xc + 2 * xc * i / (nx - 1);
+      const yj = j => yc - 2 * yc * j / (ny - 1);
+      for (let i = 0; i < nx; i++) {
+        const corner = i === 0 || i === nx - 1;
+        L.push({ face: 'T', i, corner, x: xi(i), y: corner ? yc : ym, b: corner ? bc : bm, pair: corner ? null : 'X' + i });
+      }
+      for (let j = 1; j < ny; j++) {
+        const corner = j === ny - 1;
+        L.push({ face: 'R', i: j, corner, x: corner ? xc : xm, y: yj(j), b: corner ? bc : bm, pair: corner ? null : 'Y' + j });
+      }
+      for (let i = nx - 2; i >= 0; i--) {
+        const corner = i === 0;
+        L.push({ face: 'B', i, corner, x: xi(i), y: corner ? -yc : -ym, b: corner ? bc : bm, pair: corner ? null : 'X' + i });
+      }
+      for (let j = ny - 2; j >= 1; j--) {
+        L.push({ face: 'L', i: j, corner: false, x: -xm, y: yj(j), b: bm, pair: 'Y' + j });
+      }
+      L.forEach((o, n) => { o.id = n + 1; o.supported = o.corner || !!(S.sup && S.sup[o.pair]); });
+      sec.bars = L;
+      sec.bcx = b - 2 * S.cover; sec.bcy = h - 2 * S.cover;
+      sec.Ach = sec.bcx * sec.bcy;
+      sec.minDim = Math.min(b, h); sec.maxDim = Math.max(b, h);
+    } else {
+      const D = S.D, R = D / 2, n = Math.max(3, S.nCirc | 0), bb = bar(S.barCirc);
+      const Rb = R - S.cover - dt - bb.d / 2;
+      Object.assign(sec, { D, n, Ag: Math.PI * R * R, bc: bb, bm: bb, Rb });
+      for (let i = 0; i < n; i++) {
+        const th = Math.PI / 2 - 2 * Math.PI * i / n;
+        sec.bars.push({ id: i + 1, face: 'C', i, corner: false, x: Rb * Math.cos(th), y: Rb * Math.sin(th), b: bb, supported: true, th });
+      }
+      sec.Dc = D - 2 * S.cover;
+      sec.Ach = Math.PI * sec.Dc * sec.Dc / 4;
+      sec.bcx = sec.bcy = sec.Dc;
+      sec.minDim = sec.maxDim = D;
+    }
+    sec.Ast = sec.bars.reduce((s, o) => s + o.b.A, 0);
+    sec.rho = sec.Ast / sec.Ag;
+    sec.dbMin = Math.min(...sec.bars.map(o => o.b.d));
+    sec.dbMax = Math.max(...sec.bars.map(o => o.b.d));
+    buildTies(S, sec);
+    return sec;
+  }
+
+  function buildTies(S, sec) {
+    const ties = [];
+    const hookLen = Math.max(6 * sec.dt, 75);
+    sec.hookLen = hookLen;
+    if (sec.shape === 'circ') {
+      ties.push({ type: sec.spiral ? 'spiral' : 'circle', name: sec.spiral ? 'Espiral' : 'E1', bars: sec.bars.map(o => o.id) });
+      sec.ties = ties; sec.legsV = sec.legsH = 2; sec.hx = null;
+      return;
+    }
+    const bars = sec.bars;
+    const find = (face, i) => bars.find(o => o.face === face && o.i === i);
+    const TL = find('T', 0), TR = find('T', sec.nx - 1), BR = find('R', sec.ny - 1), BL = find('B', 0);
+    ties.push({ type: 'hoop', name: 'E1', corners: [TL, TR, BR, BL], bars: [TL.id, TR.id, BR.id, BL.id], inner: false });
+    const xp = [], yp = [];
+    for (let i = 1; i <= sec.nx - 2; i++) if (S.sup && S.sup['X' + i]) xp.push(i);
+    for (let j = 1; j <= sec.ny - 2; j++) if (S.sup && S.sup['Y' + j]) yp.push(j);
+    let nh = 1, ng = 0, legsV = 2, legsH = 2;
+    const addX = list => {
+      let k = 0;
+      if (S.innerMode === 'hoops') {
+        for (; k + 1 < list.length; k += 2) {
+          const a = find('T', list[k]), b2 = find('T', list[k + 1]);
+          const c = find('B', list[k + 1]), d = find('B', list[k]);
+          ties.push({ type: 'hoop', name: 'E' + (++nh), corners: [a, b2, c, d], bars: [a.id, b2.id, c.id, d.id], inner: true, dir: 'X' });
+          legsV += 2; if (a.x < 0 && b2.x > 0) legsH += 2;
+        }
+      }
+      for (; k < list.length; k++) {
+        const a = find('T', list[k]), b2 = find('B', list[k]);
+        ties.push({ type: 'xtie', name: 'G' + (++ng), ends: [a, b2], bars: [a.id, b2.id], dir: 'V' });
+        legsV += 1;
+      }
+    };
+    const addY = list => {
+      let k = 0;
+      if (S.innerMode === 'hoops') {
+        for (; k + 1 < list.length; k += 2) {
+          const r1 = find('R', list[k]), r2 = find('R', list[k + 1]);
+          const l2 = find('L', list[k + 1]), l1 = find('L', list[k]);
+          ties.push({ type: 'hoop', name: 'E' + (++nh), corners: [l1, r1, r2, l2], bars: [l1.id, r1.id, r2.id, l2.id], inner: true, dir: 'Y' });
+          legsH += 2; if (r1.y > 0 && r2.y < 0) legsV += 2;
+        }
+      }
+      for (; k < list.length; k++) {
+        const l = find('L', list[k]), r = find('R', list[k]);
+        ties.push({ type: 'xtie', name: 'G' + (++ng), ends: [l, r], bars: [l.id, r.id], dir: 'H' });
+        legsH += 1;
+      }
+    };
+    addX(xp); addY(yp);
+    sec.ties = ties; sec.legsV = legsV; sec.legsH = legsH;
+    // hx: separación máxima c-c entre barras soportadas lateralmente, por cara
+    let hx = 0;
+    ['T', 'R', 'B', 'L'].forEach(f => {
+      const onFace = bars.filter(o => o.face === f || (o.corner && cornerOn(o, f, sec)))
+        .filter(o => o.supported)
+        .map(o => (f === 'T' || f === 'B') ? o.x : o.y).sort((a, b) => a - b);
+      for (let n = 1; n < onFace.length; n++) hx = Math.max(hx, onFace[n] - onFace[n - 1]);
+    });
+    sec.hx = hx;
+  }
+  function cornerOn(o, f, sec) {
+    if (!o.corner) return false;
+    if (f === 'T') return o.y > 0;
+    if (f === 'B') return o.y < 0;
+    if (f === 'R') return o.x > 0;
+    if (f === 'L') return o.x < 0;
+    return false;
+  }
+
+  /* ---------- Geometría en planta de estribos (polilíneas con ganchos) ---------- */
+  function arc(cx, cy, r, a0, a1, step) {
+    const pts = [], n = Math.max(2, Math.ceil(Math.abs(a1 - a0) / (step || Math.PI / 18)));
+    for (let k = 0; k <= n; k++) { const a = a0 + (a1 - a0) * k / n; pts.push([cx + r * Math.cos(a), cy + r * Math.sin(a)]); }
+    return pts;
+  }
+  const D2R = Math.PI / 180;
+  function hoopPath(corners, dt, hookLen, inset) {
+    // corners: [TL, TR, BR, BL] barras; radio de eje = db/2 + dt/2
+    const [TL, TR, BR, BL] = corners;
+    const R = o => o.b.d / 2 + dt / 2 - (inset || 0);
+    const s2 = Math.SQRT1_2;
+    const pts = [];
+    const rTL = R(TL);
+    const aStart = [TL.x + rTL * Math.cos(225 * D2R), TL.y + rTL * Math.sin(225 * D2R)];
+    pts.push([aStart[0] + hookLen * s2, aStart[1] - hookLen * s2]);
+    pts.push(...arc(TL.x, TL.y, rTL, 225 * D2R, 90 * D2R));
+    pts.push(...arc(TR.x, TR.y, R(TR), 90 * D2R, 0));
+    pts.push(...arc(BR.x, BR.y, R(BR), 0, -90 * D2R));
+    pts.push(...arc(BL.x, BL.y, R(BL), -90 * D2R, -180 * D2R));
+    pts.push(...arc(TL.x, TL.y, rTL, 180 * D2R, 45 * D2R));
+    const e = pts[pts.length - 1];
+    pts.push([e[0] + hookLen * s2, e[1] - hookLen * s2]);
+    return pts;
+  }
+  function xtiePath(a, b, dt, hookLen, flip, dir) {
+    // a: barra superior (o izquierda), b: inferior (o derecha). 135° en a, 90° en b (flip invierte)
+    // construido para orientación vertical y luego rotado si dir === 'H'
+    let A = a, B = b;
+    let pa = [a.x, a.y], pb = [b.x, b.y];
+    if (dir === 'H') { // rotar 90°: izquierda->arriba
+      pa = [-a.y, a.x]; pb = [-b.y, b.x];
+      // tras rotar, 'a' (izquierda, x<0) queda con y<0; ordenar para que pa sea el de mayor y
+      if (pa[1] < pb[1]) { const t = pa; pa = pb; pb = t; const tb = A; A = B; B = tb; }
+    }
+    if (flip) { const t = pa; pa = [pb[0], -pb[1]]; pb = [t[0], -t[1]]; }
+    const ra = A.b.d / 2 + dt / 2, rb = B.b.d / 2 + dt / 2;
+    const s2 = Math.SQRT1_2, ext90 = 6 * dt;
+    const pts = [];
+    const pt135 = [pa[0] + ra * Math.cos(135 * D2R), pa[1] + ra * Math.sin(135 * D2R)];
+    pts.push([pt135[0] - hookLen * s2, pt135[1] - hookLen * s2]);
+    pts.push(...arc(pa[0], pa[1], ra, 135 * D2R, 0));
+    pts.push(...arc(pb[0], pb[1], rb, 0, -90 * D2R));
+    const e = pts[pts.length - 1];
+    pts.push([e[0] - ext90, e[1]]);
+    let out = pts;
+    if (flip) out = out.map(p => [p[0], -p[1]]);
+    if (dir === 'H') out = out.map(p => [p[1], -p[0]]);
+    return out;
+  }
+  function circlePath(R, overlap, hookLen) {
+    const pts = [];
+    const a0 = Math.PI / 2, ext = overlap / R;
+    pts.push(...arc(0, 0, R, a0, a0 - 2 * Math.PI - ext, Math.PI / 36));
+    const e = pts[pts.length - 1], ang = a0 - 2 * Math.PI - ext;
+    // gancho hacia el interior
+    pts.push([e[0] - hookLen * 0.6 * Math.cos(ang), e[1] - hookLen * 0.6 * Math.sin(ang)]);
+    return pts;
+  }
+  function tiePlan(sec, level) {
+    // level: índice del nivel (para alternar ganchos 90°/135°)
+    const out = [];
+    const dt = sec.dt, hl = sec.hookLen;
+    if (sec.shape === 'circ') {
+      const R = sec.D / 2 - sec.cover - dt / 2;
+      out.push({ type: sec.spiral ? 'spiral' : 'circle', name: sec.ties[0].name, pts: circlePath(R, 150, hl), R });
+      return out;
+    }
+    sec.ties.forEach(t => {
+      if (t.type === 'hoop') out.push({ type: 'hoop', name: t.name, inner: t.inner, pts: hoopPath(t.corners, dt, hl, t.inner ? dt * 0.55 : 0) });
+      else out.push({ type: 'xtie', name: t.name, dir: t.dir, pts: xtiePath(t.ends[0], t.ends[1], dt, hl, (level || 0) % 2 === 1, t.dir) });
+    });
+    return out;
+  }
+  function polyLen(pts) { let L = 0; for (let k = 1; k < pts.length; k++) L += Math.hypot(pts[k][0] - pts[k - 1][0], pts[k][1] - pts[k - 1][1]); return L; }
+
+  /* ---------- Diagrama de interacción ---------- */
+  function pmCurve(sec, mat, dir) {
+    const fc = mat.fc, fy = mat.fy, b1 = beta1(fc), ety = fy / ES;
+    const rect = sec.shape === 'rect';
+    const H = rect ? (dir === 'X' ? sec.h : sec.b) : sec.D;
+    const W = rect ? (dir === 'X' ? sec.b : sec.h) : 0;
+    const bars = sec.bars.map(o => ({ A: o.b.A, d: H / 2 - (dir === 'X' ? o.y : o.x) }));
+    const dtMax = Math.max(...bars.map(o => o.d));
+    const phiC = sec.spiral ? 0.75 : 0.65, alpha = sec.spiral ? 0.85 : 0.80;
+    const Ast = sec.Ast, Ag = sec.Ag;
+    const Po = 0.85 * fc * (Ag - Ast) + fy * Ast;
+    const Pnmax = alpha * Po, phiPnmax = phiC * Pnmax;
+    const Pnt = -fy * Ast;
+    const phiOf = et => et <= ety ? phiC : (et >= 0.005 ? 0.9 : phiC + (0.9 - phiC) * (et - ety) / (0.005 - ety));
+    function conc(a) {
+      if (rect) { const aa = Math.min(a, H); return { C: 0.85 * fc * W * aa, arm: H / 2 - aa / 2 }; }
+      if (a >= H) return { C: 0.85 * fc * Math.PI * H * H / 4, arm: 0 };
+      const th = Math.acos(1 - 2 * a / H);
+      const A = H * H * (th - Math.sin(th) * Math.cos(th)) / 4;
+      return { C: 0.85 * fc * A, arm: A > 0 ? H * H * H * Math.pow(Math.sin(th), 3) / (12 * A) : H / 2 };
+    }
+    function point(c) {
+      const a = Math.min(b1 * c, H), cc = conc(a);
+      let P = cc.C, M = cc.C * cc.arm;
+      for (const o of bars) {
+        const es = ECU * (c - o.d) / c;
+        let fs = Math.max(-fy, Math.min(fy, ES * es));
+        if (o.d < a) fs -= 0.85 * fc;
+        P += o.A * fs; M += o.A * fs * (H / 2 - o.d);
+      }
+      const et = ECU * (dtMax - c) / c;
+      const phi = phiOf(et);
+      return { c, P: P / 1e3, M: M / 1e6, et, phi };
+    }
+    // barrido de c
+    const cs = [];
+    for (let k = 0; k <= 24; k++) cs.push(40 * H * Math.pow(1.2 / 40, k / 24));
+    for (let k = 1; k <= 220; k++) cs.push(1.2 * H - (1.2 * H - 0.02 * H) * k / 220);
+    for (let k = 1; k <= 24; k++) cs.push(0.02 * H * Math.pow(0.0004 / 0.02, k / 24));
+    const cb = ECU / (ECU + ety) * dtMax, c5 = ECU / (ECU + 0.005) * dtMax;
+    cs.push(cb, c5, dtMax);
+    // flexión pura (Pn = 0)
+    let lo = 1e-3 * H, hi = 2 * H;
+    for (let it = 0; it < 80; it++) { const mid = (lo + hi) / 2; if (point(mid).P > 0) hi = mid; else lo = mid; }
+    const c0 = (lo + hi) / 2; cs.push(c0);
+    cs.sort((a, b) => b - a);
+    const pts = cs.map(point);
+    const nominal = [{ M: 0, P: Po / 1e3, phi: phiC, et: -ECU, c: Infinity }].concat(pts).concat([{ M: 0, P: Pnt / 1e3, phi: 0.9, et: 1, c: 0 }]);
+    const design = nominal.map(p => ({ M: p.phi * p.M, P: p.P > 0 ? Math.min(p.phi * p.P, phiPnmax / 1e3) : p.phi * p.P, phi: p.phi, et: p.et, c: p.c, Pn: p.P, Mn: p.M }));
+    // limpiar el tramo superior: un solo punto (0, φPnmax)
+    const d2 = [];
+    design.forEach(p => {
+      if (d2.length && Math.abs(p.P - d2[d2.length - 1].P) < 1e-9 && p.P === phiPnmax / 1e3 && p.M <= d2[d2.length - 1].M + 1e-9) return;
+      d2.push(p);
+    });
+    const bal = point(cb), t5 = point(c5), flex = point(c0);
+    return {
+      dir, H, W, Po: Po / 1e3, Pnmax: Pnmax / 1e3, phiPnmax: phiPnmax / 1e3, Pnt: Pnt / 1e3, phiPnt: 0.9 * Pnt / 1e3,
+      phiC, alpha, ety, beta1: b1, dt: dtMax, nominal, design: d2,
+      bal: { ...bal, phiP: bal.phi * bal.P, phiM: bal.phi * bal.M },
+      t5: { ...t5, phiP: t5.phi * t5.P, phiM: t5.phi * t5.M },
+      flex: { ...flex, phiM: flex.phi * flex.M },
+      point
+    };
+  }
+
+  // Intersección del rayo (M,P) con la envolvente de diseño → capacidad en la misma excentricidad
+  function rayCapacity(curve, M, P) {
+    const poly = curve.design;
+    M = Math.abs(M);
+    if (M < 1e-9 && Math.abs(P) < 1e-9) return { ratio: 0, M: 0, P: 0 };
+    if (M < 1e-9) {
+      if (P > 0) return { ratio: P / curve.phiPnmax, M: 0, P: curve.phiPnmax };
+      return { ratio: P / curve.phiPnt, M: 0, P: curve.phiPnt };
+    }
+    let best = null;
+    for (let k = 0; k < poly.length - 1; k++) {
+      const a = poly[k], b = poly[k + 1];
+      const dx = b.M - a.M, dy = b.P - a.P;
+      const det = -M * dy + dx * P;
+      if (Math.abs(det) < 1e-12) continue;
+      const t = (-a.M * dy + dx * a.P) / det;
+      const u = (M * a.P - P * a.M) / det;
+      if (u >= -1e-9 && u <= 1 + 1e-9 && t > 1e-12) { if (!best || t < best.t) best = { t, k, u }; }
+    }
+    if (!best) return { ratio: Infinity, M: 0, P: 0 };
+    const a = poly[best.k], b = poly[best.k + 1];
+    const phi = a.phi + (b.phi - a.phi) * best.u;
+    return { ratio: 1 / best.t, M: M * best.t, P: P * best.t, phi };
+  }
+  // Momento de diseño disponible a un nivel de carga axial dado
+  function momentAt(curve, P0) {
+    const poly = curve.design; let best = 0;
+    for (let k = 0; k < poly.length - 1; k++) {
+      const a = poly[k], b = poly[k + 1];
+      if ((a.P - P0) * (b.P - P0) <= 0 && a.P !== b.P) {
+        const u = (P0 - a.P) / (b.P - a.P);
+        best = Math.max(best, a.M + u * (b.M - a.M));
+      }
+    }
+    return best;
+  }
+
+  /* ---------- Esbeltez (C.10.10) ---------- */
+  function slenderness(S, sec, mat, dir, combo, Mu) {
+    const rect = sec.shape === 'rect';
+    const H = rect ? (dir === 'X' ? sec.h : sec.b) : sec.D;
+    const r = rect ? 0.30 * H : 0.25 * sec.D;
+    const k = S.k, lu = S.lu * 1000;
+    const klr = k * lu / r;
+    const braced = !!S.braced;
+    const r12 = Math.max(-1, Math.min(1, +combo.r12 || 0));
+    const lim = braced ? Math.min(34 - 12 * r12, 40) : 22;
+    const res = { r, klr, lim, braced, slender: klr > lim, delta: 1, Mc: Math.abs(Mu), M2min: 0, Cm: 1, Pc: null, EI: null, unstable: false };
+    const Pu = combo.P;
+    if (!res.slender || Pu <= 0) return res;
+    const Ec = mat.Ec;
+    let Ig, Ise;
+    if (rect) {
+      Ig = dir === 'X' ? sec.b * Math.pow(sec.h, 3) / 12 : sec.h * Math.pow(sec.b, 3) / 12;
+      Ise = sec.bars.reduce((s, o) => s + o.b.A * Math.pow(dir === 'X' ? o.y : o.x, 2), 0);
+    } else {
+      Ig = Math.PI * Math.pow(sec.D, 4) / 64;
+      Ise = sec.bars.reduce((s, o) => s + o.b.A * Math.pow(dir === 'X' ? o.y : o.x, 2), 0);
+    }
+    const bd = Math.max(0, S.betadns);
+    const EI1 = (0.2 * Ec * Ig + ES * Ise) / (1 + bd), EI2 = 0.4 * Ec * Ig / (1 + bd);
+    const EI = Math.max(EI1, EI2);
+    const Pc = Math.PI * Math.PI * EI / Math.pow(k * lu, 2) / 1e3; // kN
+    const M2min = Pu * (15 + 0.03 * H) / 1e3; // kN·m
+    let M2 = Math.abs(Mu), Cm = 0.6 + 0.4 * r12;
+    if (M2min > M2) { M2 = M2min; Cm = 1.0; res.M2minGov = true; }
+    Object.assign(res, { EI, EI1, EI2, Pc, M2min, Cm });
+    if (braced) {
+      if (Pu >= 0.75 * Pc) { res.unstable = true; res.delta = Infinity; res.Mc = Infinity; return res; }
+      res.delta = Math.max(1, Cm / (1 - Pu / (0.75 * Pc)));
+      res.Mc = res.delta * M2;
+    } else {
+      res.delta = Math.max(1, +S.deltas || 1);
+      res.Mc = res.delta * Math.max(Math.abs(Mu), M2min);
+    }
+    return res;
+  }
+
+  /* ---------- Longitudes de desarrollo y empalme (C.12.2.2, C.12.15, C.12.16) ---------- */
+  function spliceLengths(mat, db) {
+    const sq = Math.sqrt(mat.fc);
+    const ld = Math.max(300, (db <= 19.1 ? mat.fy / (2.1 * sq) : mat.fy / (1.7 * sq)) * db);
+    const lsB = Math.max(300, 1.3 * ld);
+    let lsc = mat.fy <= 420 ? 0.071 * mat.fy * db : (0.13 * mat.fy - 24) * db;
+    if (mat.fc < 21) lsc *= 4 / 3;
+    lsc = Math.max(300, lsc);
+    return { ld, lsB, lsc };
+  }
+
+  /* ---------- Distribución de estribos ---------- */
+  function tieLayout(S, sec, mat) {
+    const L = S.lu * 1000, s1 = Math.max(25, +S.s1), s2 = Math.max(25, +S.s2);
+    let lo = Math.min(Math.max(0, +S.lo), L / 2);
+    const f = Math.min(Math.max(10, +S.first), s1);
+    const lap = S.splice === 'lap';
+    const ls = lap ? spliceLengths(mat, sec.dbMax).lsB : 0;
+    const zones = [];
+    const pos = [];
+    // inferior
+    let n1 = Math.floor((lo - f) / s1 + 1e-9) + 1; if (lo < f) n1 = 1;
+    for (let k = 0; k < n1; k++) pos.push(f + k * s1);
+    const zb = f + (n1 - 1) * s1, zt = L - zb;
+    if (zt - zb < s1 * 0.5) {
+      const pp = []; const m = Math.max(1, Math.ceil((L - 2 * f) / s1 - 1e-9)); const sp = (L - 2 * f) / m;
+      for (let k = 0; k <= m; k++) pp.push(f + k * sp);
+      return { L, lo, s1, s2, f, n1: m + 1, zb: L - f, zt: f, positions: pp, zones: [{ name: 'Confinamiento en toda la altura', z0: 0, z1: L, s: sp, count: m + 1, first: f }], segs: [], ls: lap ? spliceLengths(mat, sec.dbMax).lsB : 0, lap, spliceDES: false, zs0: 0, zs1: 0, count: pp.length };
+    }
+    zones.push({ name: 'Confinamiento inferior', z0: 0, z1: lo, s: s1, count: n1, first: f });
+    const segs = [];
+    const spliceDES = lap && S.level === 'DES';
+    let zs0 = L / 2 - ls / 2, zs1 = L / 2 + ls / 2;
+    if (spliceDES && zs0 > zb + 1 && zs1 < zt - 1) {
+      segs.push({ name: 'Zona central', a: zb, b: zs0, s: s2 });
+      segs.push({ name: 'Traslapo (confinado, C.21.6.3.2)', a: zs0, b: zs1, s: s1, splice: true });
+      segs.push({ name: 'Zona central', a: zs1, b: zt, s: s2 });
+    } else {
+      segs.push({ name: 'Zona central', a: zb, b: zt, s: s2 });
+    }
+    segs.forEach(sg => {
+      const G = sg.b - sg.a;
+      if (G <= 1) { sg.n = 0; sg.sp = 0; return; }
+      const m = Math.ceil(G / sg.s - 1e-9);
+      sg.n = m; sg.sp = G / m;
+      for (let k = 1; k <= m; k++) pos.push(sg.a + k * sg.sp);
+      zones.push({ name: sg.name, z0: sg.a, z1: sg.b, s: sg.sp, sMax: sg.s, count: m, splice: !!sg.splice });
+    });
+    // superior (la posición zt ya se añadió como último del tramo central)
+    const nTop = n1 - 1;
+    for (let k = 1; k <= nTop; k++) pos.push(zt + k * s1);
+    zones.push({ name: 'Confinamiento superior', z0: L - lo, z1: L, s: s1, count: n1, first: f });
+    const uniq = Array.from(new Set(pos.map(z => Math.round(z * 10) / 10))).sort((a, b) => a - b);
+    return { L, lo, s1, s2, f, n1, zb, zt, positions: uniq, zones, segs, ls, lap, spliceDES, zs0, zs1, count: uniq.length };
+  }
+
+  /* ---------- Revisión de combinaciones ---------- */
+  function checkCombos(S, sec, mat, curves) {
+    return S.combos.map(cb => {
+      const out = { name: cb.name, P: +cb.P, Mx: +cb.Mx, My: +cb.My };
+      ['X', 'Y'].forEach(dir => {
+        const Mu = dir === 'X' ? +cb.Mx : +cb.My;
+        const sl = slenderness(S, sec, mat, dir, cb, Mu);
+        const Mc = sl.slender && cb.P > 0 ? sl.Mc : Math.abs(Mu);
+        const cap = isFinite(Mc) ? rayCapacity(curves[dir], Mc, +cb.P) : { ratio: Infinity, M: 0, P: 0 };
+        out[dir] = { Mu: Math.abs(Mu), sl, Mc, cap, ratio: cap.ratio };
+      });
+      // biaxial
+      if (Math.abs(cb.Mx) > 1e-6 && Math.abs(cb.My) > 1e-6) {
+        const Pu = +cb.P;
+        const fcAg = mat.fc * sec.Ag / 1e3;
+        if (Pu >= 0.1 * fcAg) {
+          const Pnx = out.X.cap.P, Pny = out.Y.cap.P;
+          const phiPo = curves.X.phiC * curves.X.Po;
+          const inv = 1 / Pnx + 1 / Pny - 1 / phiPo;
+          const Pni = inv > 0 ? 1 / inv : Infinity;
+          out.bi = { method: 'Bresler (carga recíproca)', cap: Pni, ratio: Pu / Pni };
+        } else {
+          const Mx0 = momentAt(curves.X, Pu), My0 = momentAt(curves.Y, Pu);
+          const ratio = (Mx0 > 0 ? out.X.Mc / Mx0 : Infinity) + (My0 > 0 ? out.Y.Mc / My0 : Infinity);
+          out.bi = { method: 'Interacción lineal de momentos', ratio };
+        }
+      }
+      out.ratio = Math.max(out.X.ratio, out.Y.ratio, out.bi ? out.bi.ratio : 0);
+      return out;
+    });
+  }
+
+  /* ---------- Requisitos NSR-10 ---------- */
+  function nsrChecks(S, sec, mat, lay, curves, res) {
+    const W = [];
+    const add = (lvl, clause, text, group) => W.push({ lvl, clause, text, group: group || 'General' });
+    const lv = S.level, fc = mat.fc, fy = mat.fy, fyt = mat.fyt;
+    const r1 = v => Math.round(v * 10) / 10;
+    const f0 = v => Math.round(v);
+    const seismic = lv === 'DES' || lv === 'DMO';
+    // Materiales
+    if (fc < 17) add('err', 'C.1.1.1', `f′c = ${fc} MPa es menor que el mínimo de 17 MPa.`, 'Materiales');
+    if (seismic && fc < 21) add('err', 'C.21.1.4.2', `En ${lv} f′c debe ser al menos 21 MPa (actual ${fc} MPa).`, 'Materiales');
+    if (seismic && fy > 420) add('err', 'C.21.1.5', `En ${lv} el refuerzo longitudinal debe ser NTC 2289 grado 420; fy = ${fy} MPa excede 420 MPa.`, 'Materiales');
+    if (seismic) add('info', 'C.21.1.5', 'Use acero NTC 2289 (A706): fy real ≤ fy + 125 MPa y fu/fy real ≥ 1.25.', 'Materiales');
+    if (fyt > 420) add('warn', 'C.11.4.2 / C.21.6.4.4', `fyt = ${fyt} MPa: para cortante se limita a 420 MPa; para confinamiento solo hasta 700 MPa con acero ASTM A1035M.`, 'Materiales');
+    // Geometría
+    if (sec.shape === 'rect') {
+      const ratio = sec.minDim / sec.maxDim;
+      if (lv === 'DES') {
+        add(sec.minDim >= 300 ? 'ok' : 'err', 'C.21.6.1.1', `Dimensión menor ${f0(sec.minDim)} mm (mínimo 300 mm en DES).`, 'Geometría');
+        add(ratio >= 0.4 ? 'ok' : 'err', 'C.21.6.1.2', `Relación de lados ${ratio.toFixed(2)} (mínimo 0.40 en DES).`, 'Geometría');
+      } else if (lv === 'DMO') {
+        add(sec.minDim >= 250 ? 'ok' : 'err', 'C.21.3.5.1', `Dimensión menor ${f0(sec.minDim)} mm (mínimo 250 mm en DMO).`, 'Geometría');
+      }
+    } else {
+      if (lv === 'DES') add(sec.D >= 300 ? 'ok' : 'err', 'C.21.6.1.1', `Diámetro ${f0(sec.D)} mm (dimensión mínima 300 mm en DES).`, 'Geometría');
+      else if (lv === 'DMO') add(sec.D >= 250 ? 'ok' : 'err', 'C.21.3.5.1', `Diámetro ${f0(sec.D)} mm (dimensión mínima 250 mm en DMO).`, 'Geometría');
+    }
+    const luMm = S.lu * 1000;
+    if (luMm / sec.minDim < 3) add('info', 'C.2.2', `Altura/dimensión menor = ${(luMm / sec.minDim).toFixed(1)} < 3: el elemento es un pedestal, no una columna.`, 'Geometría');
+    const coverMin = S.exposed && sec.dbMax >= 19.1 ? 50 : 40;
+    add(S.cover >= coverMin ? 'ok' : 'err', 'C.7.7.1', `Recubrimiento libre ${S.cover} mm (mínimo ${coverMin} mm${S.exposed ? ', expuesto a intemperie o suelo' : ''}).`, 'Geometría');
+    // Refuerzo longitudinal
+    const rho = sec.rho * 100;
+    const rhoClause = lv === 'DES' ? 'C.21.6.3.1' : (lv === 'DMO' ? 'C.21.3.5.2' : 'C.10.9.1');
+    if (rho < 1) add('err', rhoClause, `Cuantía ρg = ${rho.toFixed(2)} % menor que 1 %.`, 'Refuerzo longitudinal');
+    else if (rho > 4) add('err', rhoClause, `Cuantía ρg = ${rho.toFixed(2)} % mayor que 4 %.`, 'Refuerzo longitudinal');
+    else add('ok', rhoClause, `Cuantía ρg = ${rho.toFixed(2)} % dentro de 1 % – 4 %.`, 'Refuerzo longitudinal');
+    if (rho > 2 && S.splice === 'lap') add('warn', 'C.10.9.1', `En el traslapo la cuantía local llega a ${(2 * rho).toFixed(1)} %: revise congestión y vaciado.`, 'Refuerzo longitudinal');
+    const nMin = sec.spiral ? 6 : 4;
+    add(sec.bars.length >= nMin ? 'ok' : 'err', 'C.10.9.2', `${sec.bars.length} barras longitudinales (mínimo ${nMin}${sec.spiral ? ' con espiral' : ''}).`, 'Refuerzo longitudinal');
+    // separación libre entre barras
+    const sMinClear = Math.max(1.5 * sec.dbMax, 40, 4 / 3 * S.dmax);
+    let minClear = Infinity, maxClear = 0;
+    const B = sec.bars, N = B.length;
+    for (let n = 0; n < N; n++) {
+      const a = B[n], b2 = B[(n + 1) % N];
+      const cl = Math.hypot(a.x - b2.x, a.y - b2.y) - (a.b.d + b2.b.d) / 2;
+      minClear = Math.min(minClear, cl); maxClear = Math.max(maxClear, cl);
+    }
+    add(minClear >= sMinClear - 0.05 ? 'ok' : 'err', 'C.7.6.3 / C.3.3.2', `Separación libre mínima entre barras ${r1(minClear)} mm (requerido ≥ ${r1(sMinClear)} mm = máx[1.5db; 40 mm; 4/3·agregado]).`, 'Refuerzo longitudinal');
+    // Refuerzo transversal: diámetro
+    const tieK = S.tieBar;
+    const needs4 = sec.dbMax >= 35.8;
+    if (needs4 && sec.dt < 12.7) add('err', 'C.7.10.5.1', `Barras longitudinales #11 o mayores requieren estribo #4 como mínimo (actual ${tieK}).`, 'Refuerzo transversal');
+    else if (sec.dt < 9.5) add(lv === 'DMI' ? 'warn' : 'err', 'C.7.10.5.1', `Estribo ${tieK}: el mínimo es #3; #2 solo se admite en DMI para columnas de uno o dos pisos.`, 'Refuerzo transversal');
+    else add('ok', 'C.7.10.5.1', `Estribo ${tieK} adecuado para barras longitudinales ${sec.bc.k}${sec.bm.k !== sec.bc.k ? ' y ' + sec.bm.k : ''}.`, 'Refuerzo transversal');
+    // apoyo lateral de barras
+    if (sec.shape === 'rect') {
+      let consec = 0, far = [];
+      for (let n = 0; n < N; n++) {
+        const a = B[n], b2 = B[(n + 1) % N];
+        if (!a.supported && !b2.supported) consec++;
+      }
+      B.forEach((o, n) => {
+        if (o.supported) return;
+        [B[(n + N - 1) % N], B[(n + 1) % N]].forEach(nb => {
+          if (!nb.supported) return;
+          const cl = Math.hypot(o.x - nb.x, o.y - nb.y) - (o.b.d + nb.b.d) / 2;
+          if (cl > 150) far.push(`${o.id} (${f0(cl)} mm)`);
+        });
+      });
+      if (consec) add('err', 'C.7.10.5.3', `Hay ${consec} pareja(s) de barras consecutivas sin amarre: cada barra de esquina y al menos una de cada dos debe tener apoyo lateral.`, 'Refuerzo transversal');
+      else add('ok', 'C.7.10.5.3', 'No hay dos barras consecutivas sin amarre (esquinas y barras alternas apoyadas).', 'Refuerzo transversal');
+      if (far.length) add('err', 'C.7.10.5.3', `Barras sin amarre a más de 150 mm libres de una barra apoyada: ${far.join(', ')}.`, 'Refuerzo transversal');
+    }
+    // separación general de estribos
+    const sGen = Math.min(16 * sec.dbMin, 48 * sec.dt, sec.minDim);
+    add(lay.s2 <= sGen + 0.01 ? 'ok' : 'err', 'C.7.10.5.2', `Separación central s₂ = ${f0(lay.s2)} mm ≤ ${f0(sGen)} mm = mín(16db; 48dₑ; menor dimensión).`, 'Refuerzo transversal');
+    add(lay.f <= lay.s1 / 2 + 0.01 ? 'ok' : 'err', seismic ? (lv === 'DMO' ? 'C.21.3.5.10' : 'C.7.10.5.4') : 'C.7.10.5.4', `Primer estribo a ${f0(lay.f)} mm de la cara del nudo (máximo s₁/2 = ${f0(lay.s1 / 2)} mm).`, 'Refuerzo transversal');
+    // Espiral
+    if (sec.shape === 'circ') {
+      const Asp = sec.tie.A, Dc = sec.Dc;
+      const rhoS = s => 4 * Asp / (Dc * s);
+      const rmin105 = 0.45 * (sec.Ag / sec.Ach - 1) * fc / fyt;
+      if (sec.spiral) {
+        add(sec.dt >= 9.5 ? 'ok' : 'err', 'C.7.10.4.2', `Espiral ${tieK} (diámetro mínimo 10 mm).`, 'Refuerzo transversal');
+        [['s₁', lay.s1], ['s₂', lay.s2]].forEach(([nm, s]) => {
+          const clear = s - sec.dt;
+          const okc = clear >= Math.max(25, 4 / 3 * S.dmax) - 0.01 && clear <= 75.01;
+          add(okc ? 'ok' : 'err', 'C.7.10.4.3', `Paso ${nm} = ${f0(s)} mm: separación libre ${r1(clear)} mm (entre máx[25 mm; 4/3·agregado] y 75 mm).`, 'Refuerzo transversal');
+        });
+        add(rhoS(lay.s2) >= rmin105 ? 'ok' : 'err', 'C.10.9.3', `ρs = ${(rhoS(lay.s2) * 100).toFixed(2)} % con el paso central; mínimo 0.45(Ag/Ach − 1)f′c/fyt = ${(rmin105 * 100).toFixed(2)} %.`, 'Refuerzo transversal');
+        add('info', 'C.7.10.4.4', 'Anclaje de la espiral: 1.5 vueltas adicionales en cada extremo; empalme por traslapo ≥ 48db y ≥ 300 mm.', 'Refuerzo transversal');
+      } else {
+        add('info', 'C.7.10.5.4', 'Estribo circular completo: los extremos deben traslaparse al menos 150 mm y terminar en ganchos estándar alrededor de una barra.', 'Refuerzo transversal');
+      }
+      if (seismic) {
+        const k = lv === 'DES' ? 0.12 : 0.08;
+        const req = Math.max(k * fc / fyt, rmin105);
+        const rs = rhoS(lay.s1);
+        add(rs >= req ? 'ok' : 'err', lv === 'DES' ? 'C.21.6.4.4(a)' : 'C.21.3.5.5', `ρs en lo = ${(rs * 100).toFixed(2)} % (requerido ${(req * 100).toFixed(2)} % = máx[${k}f′c/fyt; ec. C.10-5]).`, 'Detallado sísmico');
+      }
+    }
+    // Sísmico: confinamiento
+    const db6 = 6 * sec.dbMin;
+    if (lv === 'DES') {
+      const hx = sec.hx || 0;
+      const so = Math.min(150, Math.max(100, 100 + (350 - hx) / 3));
+      const s1max = Math.min(sec.minDim / 4, db6, sec.shape === 'rect' ? so : 150);
+      const loMin = Math.max(sec.maxDim, luMm / 6, 450);
+      add(lay.lo >= loMin - 0.5 ? 'ok' : 'err', 'C.21.6.4.1', `lo = ${f0(lay.lo)} mm (mínimo ${f0(loMin)} mm = máx[h; lu/6; 450 mm]).`, 'Detallado sísmico');
+      add(lay.s1 <= s1max + 0.01 ? 'ok' : 'err', 'C.21.6.4.3', `s₁ = ${f0(lay.s1)} mm ≤ ${f0(s1max)} mm = mín[menor dimensión/4 = ${f0(sec.minDim / 4)}; 6db = ${f0(db6)}${sec.shape === 'rect' ? `; so = ${f0(so)}` : ''}].`, 'Detallado sísmico');
+      const s2max = Math.min(db6, 150);
+      add(lay.s2 <= s2max + 0.01 ? 'ok' : 'err', 'C.21.6.4.5', `s₂ = ${f0(lay.s2)} mm fuera de lo ≤ ${f0(s2max)} mm = mín[6db; 150 mm].`, 'Detallado sísmico');
+      if (sec.shape === 'rect') {
+        add(hx <= 350 ? 'ok' : 'err', 'C.21.6.4.2', `hx = ${f0(hx)} mm entre barras apoyadas (máximo 350 mm). Los ganchos suplementarios consecutivos deben alternar sus extremos.`, 'Detallado sísmico');
+        const AshReq = (bc) => Math.max(0.3 * lay.s1 * bc * fc / fyt * (sec.Ag / sec.Ach - 1), 0.09 * lay.s1 * bc * fc / fyt);
+        const AshX = sec.legsV * sec.tie.A, AshY = sec.legsH * sec.tie.A;
+        const rx = AshReq(sec.bcx), ry = AshReq(sec.bcy);
+        add(AshX >= rx - 0.5 ? 'ok' : 'err', 'C.21.6.4.4(b)', `Ash dirección X: ${sec.legsV} ramas ${tieK} = ${f0(AshX)} mm² ≥ ${f0(rx)} mm² (bc = ${f0(sec.bcx)} mm, s = ${f0(lay.s1)} mm).`, 'Detallado sísmico');
+        add(AshY >= ry - 0.5 ? 'ok' : 'err', 'C.21.6.4.4(b)', `Ash dirección Y: ${sec.legsH} ramas ${tieK} = ${f0(AshY)} mm² ≥ ${f0(ry)} mm² (bc = ${f0(sec.bcy)} mm, s = ${f0(lay.s1)} mm).`, 'Detallado sísmico');
+      }
+      if (S.splice === 'lap') {
+        add(lay.spliceDES && lay.ls <= luMm / 2 ? 'ok' : 'err', 'C.21.6.3.2', `Traslapo clase B de ${f0(lay.ls)} mm en la mitad central (disponible ${f0(luMm / 2)} mm), con estribos a s₁ en toda su longitud.`, 'Detallado sísmico');
+      } else add('info', 'C.21.6.3.2', 'Empalmes mecánicos: deben cumplir C.21.1.6 (tipo 2 en zonas de articulación).', 'Detallado sísmico');
+      add('info', 'C.21.6.2.2', 'Verifique columna fuerte–viga débil: ΣMnc ≥ 1.2·ΣMnb en cada nudo (requiere las vigas).', 'Detallado sísmico');
+      add('info', 'C.21.6.5', 'El cortante de diseño Ve debe salir de las resistencias probables Mpr de los extremos (no del análisis).', 'Detallado sísmico');
+    } else if (lv === 'DMO') {
+      const so = Math.min(8 * sec.dbMin, 16 * sec.dt, sec.minDim / 3, 150);
+      const loMin = Math.max(luMm / 6, sec.maxDim, 500);
+      add(lay.lo >= loMin - 0.5 ? 'ok' : 'err', 'C.21.3.5.6', `lo = ${f0(lay.lo)} mm (mínimo ${f0(loMin)} mm = máx[lu/6; dimensión mayor; 500 mm]).`, 'Detallado sísmico');
+      add(lay.s1 <= so + 0.01 ? 'ok' : 'err', 'C.21.3.5.6', `s₁ = ${f0(lay.s1)} mm ≤ ${f0(so)} mm = mín[8db = ${f0(8 * sec.dbMin)}; 16dₑ = ${f0(16 * sec.dt)}; menor dimensión/3 = ${f0(sec.minDim / 3)}; 150].`, 'Detallado sísmico');
+      add(lay.s2 <= 2 * lay.s1 + 0.01 ? 'ok' : 'err', 'C.21.3.5.11', `s₂ = ${f0(lay.s2)} mm ≤ 2·s₁ = ${f0(2 * lay.s1)} mm fuera de lo.`, 'Detallado sísmico');
+      if (sec.shape === 'rect') {
+        const alt = sec.dt >= 9.5 && fyt >= 420 && lay.s1 <= 100 && fc <= 35;
+        const AshReq = (bc) => Math.max(0.2 * lay.s1 * bc * fc / fyt * (sec.Ag / sec.Ach - 1), 0.06 * lay.s1 * bc * fc / fyt);
+        const AshX = sec.legsV * sec.tie.A, AshY = sec.legsH * sec.tie.A;
+        const rx = AshReq(sec.bcx), ry = AshReq(sec.bcy);
+        const okA = AshX >= rx - 0.5 && AshY >= ry - 0.5;
+        if (okA || !alt) {
+          add(AshX >= rx - 0.5 ? 'ok' : 'err', 'C.21.3.5.7', `Ash dirección X: ${f0(AshX)} mm² ≥ ${f0(rx)} mm² (0.2 y 0.06; bc = ${f0(sec.bcx)} mm).`, 'Detallado sísmico');
+          add(AshY >= ry - 0.5 ? 'ok' : 'err', 'C.21.3.5.7', `Ash dirección Y: ${f0(AshY)} mm² ≥ ${f0(ry)} mm² (0.2 y 0.06; bc = ${f0(sec.bcy)} mm).`, 'Detallado sísmico');
+        } else {
+          add('ok', 'C.21.3.5.9', `Ash no cumple C.21.3.5.7, pero aplica la alternativa: estribos ${tieK} con fyt = 420 MPa a 100 mm y f′c ≤ 35 MPa.`, 'Detallado sísmico');
+        }
+        const hx = sec.hx || 0;
+        add(hx <= 350 ? 'ok' : 'err', 'C.21.3.5.8', `Separación entre ramas de estribo ${f0(hx)} mm (máximo 350 mm).`, 'Detallado sísmico');
+      }
+      if (S.splice === 'lap') add(lay.ls <= luMm / 2 ? 'ok' : 'err', 'C.21.3.5.3', `Traslapo de ${f0(lay.ls)} mm: solo se permite en la mitad central de la altura (disponible ${f0(luMm / 2)} mm).`, 'Detallado sísmico');
+    } else {
+      add('info', 'C.7.10', 'DMI: aplican los requisitos generales de estribos de C.7.10 y de columnas de C.10; las dos separaciones son opcionales.', 'Detallado sísmico');
+    }
+    if (seismic) add('info', 'C.2.2 / C.7.1', `Estribos de confinamiento con ganchos sísmicos de 135° y extensión ≥ 6dₑ y ≥ 75 mm (${f0(sec.hookLen)} mm); los ganchos suplementarios pueden tener 90° en un extremo.`, 'Detallado sísmico');
+    // Resistencia y esbeltez
+    const bad = res.filter(r => r.ratio > 1);
+    if (res.length) {
+      if (bad.length) add('err', 'C.9.3.2 / C.10.3.6', `${bad.length} combinación(es) fuera de la envolvente de diseño: ${bad.map(r => `${r.name} (D/C = ${isFinite(r.ratio) ? r.ratio.toFixed(2) : '∞'})`).join(', ')}. Aumente la sección o el acero.`, 'Resistencia');
+      else add('ok', 'C.9.3.2 / C.10.3.6', `Todas las combinaciones quedan dentro de la envolvente φPn–φMn (D/C máx = ${Math.max(...res.map(r => r.ratio)).toFixed(2)}).`, 'Resistencia');
+    }
+    const dir = S.dir;
+    const sl0 = res.length ? res[0][dir].sl : null;
+    if (sl0) {
+      if (sl0.klr > 100) add('warn', 'C.10.10', `k·lu/r = ${sl0.klr.toFixed(1)} > 100: use un análisis de segundo orden; la magnificación de momentos no es apropiada.`, 'Esbeltez');
+      const anySl = res.some(r => r[dir].sl.slender);
+      add(anySl ? 'warn' : 'ok', 'C.10.10.1', `k·lu/r = ${sl0.klr.toFixed(1)} (dirección ${dir}); límite ${S.braced ? '34 − 12·M1/M2 ≤ 40' : '22'} → ${anySl ? 'columna esbelta: se magnifican los momentos' : 'se desprecia la esbeltez'}.`, 'Esbeltez');
+      res.forEach(r => {
+        const sl = r[dir].sl;
+        if (sl.unstable) add('err', 'C.10.10.6', `${r.name}: Pu ≥ 0.75Pc (${f0(0.75 * sl.Pc)} kN). La columna es inestable; aumente la sección o reduzca k·lu.`, 'Esbeltez');
+        else if (sl.slender && sl.delta > 1.4) add('warn', 'C.10.10.2.1', `${r.name}: δ = ${sl.delta.toFixed(2)} > 1.4; el momento total supera 1.4 veces el de primer orden.`, 'Esbeltez');
+        if (sl.slender && sl.M2minGov) add('info', 'C.10.10.6.5', `${r.name}: gobierna M2,min = Pu(15 + 0.03h) = ${r1(sl.M2min)} kN·m, con Cm = 1.0.`, 'Esbeltez');
+      });
+      if (!S.braced && res.some(r => r[dir].sl.slender)) add('warn', 'C.10.10.7', 'Pórtico no arriostrado: δs se toma del valor ingresado; verifíquelo con un análisis P–Δ de la estructura.', 'Esbeltez');
+    }
+    if (lv === 'DES' && res.length && res.every(r => r.P < 0.1 * fc * sec.Ag / 1e3)) add('info', 'C.21.6.1', 'Todas las combinaciones tienen Pu < Ag·f′c/10: el elemento puede diseñarse como viga (C.21.5).', 'Resistencia');
+    return W;
+  }
+
+  /* ---------- Despiece ---------- */
+  function schedule(S, sec, lay, mat) {
+    const rows = [];
+    const L = lay.L, ls = S.splice === 'lap' ? lay.ls : 0;
+    const groups = {};
+    sec.bars.forEach(o => { groups[o.b.k] = (groups[o.b.k] || 0) + 1; });
+    let m = 0;
+    Object.keys(groups).forEach(k => {
+      const b = bar(k); const len = (L + ls) / 1000;
+      rows.push({ mark: 'L' + (++m), bar: k, n: groups[k], len, shape: S.splice === 'lap' ? 'Recta, incluye traslapo' : 'Recta', kg: groups[k] * len * b.w });
+    });
+    const tb = sec.tie;
+    if (sec.shape === 'rect') {
+      const plan0 = tiePlan(sec, 0);
+      plan0.forEach(t => {
+        const len = (polyLen(t.pts) + (t.type === 'hoop' ? 2 * tb.d : 0)) / 1000;
+        rows.push({ mark: t.name, bar: tb.k, n: lay.count, len, shape: t.type === 'hoop' ? (t.inner ? 'Estribo interior 135°' : 'Estribo cerrado 135°') : 'Gancho 135°/90°', kg: lay.count * len * tb.w });
+      });
+    } else if (sec.spiral) {
+      const R = sec.D / 2 - sec.cover - sec.dt / 2;
+      let len = 0;
+      lay.zones.forEach(z => { if (z.z1 > z.z0) { const turns = (z.z1 - z.z0) / z.s; len += turns * Math.hypot(2 * Math.PI * R, z.s); } });
+      len += 2 * 1.5 * 2 * Math.PI * R;
+      rows.push({ mark: 'Espiral', bar: tb.k, n: 1, len: len / 1000, shape: 'Hélice, 1.5 vueltas extra por extremo', kg: len / 1000 * tb.w });
+    } else {
+      const R = sec.D / 2 - sec.cover - sec.dt / 2;
+      const len = (2 * Math.PI * R + 150 + 2 * sec.hookLen) / 1000;
+      rows.push({ mark: 'E1', bar: tb.k, n: lay.count, len, shape: 'Circular, traslapo 150 mm', kg: lay.count * len * tb.w });
+    }
+    const total = rows.reduce((s, r) => s + r.kg, 0);
+    const vol = sec.Ag * L / 1e9;
+    return { rows, total, vol, ratio: total / vol };
+  }
+
+  /* ---------- Todo junto ---------- */
+  function run(S) {
+    const mat = { fc: +S.fc, fy: +S.fy, fyt: +S.fyt, Ec: S.ecAuto ? 4700 * Math.sqrt(+S.fc) : +S.Ec };
+    const sec = buildSection(S);
+    const curves = { X: pmCurve(sec, mat, 'X'), Y: pmCurve(sec, mat, 'Y') };
+    const lay = tieLayout(S, sec, mat);
+    const res = checkCombos(S, sec, mat, curves);
+    const warnings = nsrChecks(S, sec, mat, lay, curves, res);
+    const sch = schedule(S, sec, lay, mat);
+    const spl = spliceLengths(mat, sec.dbMax);
+    return { S, mat, sec, curves, lay, res, warnings, sch, spl };
+  }
+
+  const ENG = { BARS, bar, SUPPORTS, beta1, buildSection, pmCurve, rayCapacity, momentAt, slenderness, spliceLengths, tieLayout, tiePlan, polyLen, checkCombos, nsrChecks, schedule, run };
+  root.ENG = ENG;
+  if (typeof module !== 'undefined' && module.exports) module.exports = ENG;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>
+(function () {
+  'use strict';
+  const ENG = window.ENG;
+  const $ = s => document.querySelector(s);
+  const $$ = s => Array.from(document.querySelectorAll(s));
+  const KEY = 'diseno-columna-nsr10:v1';
+  const DEFAULT = {
+    fc: 28, fy: 420, fyt: 420, ecAuto: true, Ec: 24870, dmax: 19, level: 'DES', exposed: false,
+    shape: 'rect', b: 400, h: 400, D: 450, cover: 40,
+    nx: 3, ny: 3, barCorner: '#7', barMid: '#7', nCirc: 8, barCirc: '#7',
+    tieBar: '#4', transType: 'ties', innerMode: 'crossties', sup: { X1: true, Y1: true },
+    s1: 100, s2: 130, lo: 450, first: 50, splice: 'lap',
+    lu: 2.7, support: 'braced-1', k: 1.0, braced: true, bracedSel: '1', betadns: 0.6, deltas: 1.0, dir: 'X',
+    combos: [
+      { name: '1.4D', P: 1450, Mx: 35, My: 18, r12: 0.4 },
+      { name: '1.2D + 1.6L', P: 1680, Mx: 55, My: 28, r12: 0.4 },
+      { name: '1.2D + 1.0Ex + L', P: 1240, Mx: 165, My: 35, r12: -0.6 },
+      { name: '0.9D + 1.0Ex', P: 560, Mx: 158, My: 28, r12: -0.6 },
+      { name: '1.2D + 1.0Ey + L', P: 1210, Mx: 42, My: 150, r12: -0.6 }
+    ]
+  };
+  const clone = o => JSON.parse(JSON.stringify(o));
+  let S = load() || clone(DEFAULT);
+  let R = null;
+
+  function load() {
+    try {
+      const t = window.localStorage.getItem(KEY);
+      if (!t) return null;
+      const o = JSON.parse(t);
+      const s = Object.assign(clone(DEFAULT), o);
+      if (!Array.isArray(s.combos)) s.combos = clone(DEFAULT.combos);
+      return s;
+    } catch (e) { return null; }
+  }
+  function save() { try { window.localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* sin almacenamiento */ } }
+
+  const f0 = v => (isFinite(v) ? Math.round(v).toString() : '∞');
+  const f1 = v => (isFinite(v) ? (Math.round(v * 10) / 10).toFixed(1) : '∞');
+  const f2 = v => (isFinite(v) ? v.toFixed(2) : '∞');
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+  /* ---------- Inicialización de controles ---------- */
+  function initControls() {
+    const longOpts = ENG.BARS.filter(b => b.d >= 9.5).map(b => `<option value="${b.k}">${b.k} (${b.inch}) · ${b.d} mm</option>`).join('');
+    $$('.barsel').forEach(s => { s.innerHTML = longOpts; });
+    const tieOpts = ENG.BARS.filter(b => b.d <= 15.9).map(b => `<option value="${b.k}">${b.k} (${b.inch}) · ${b.d} mm</option>`).join('');
+    $$('.tiesel').forEach(s => { s.innerHTML = tieOpts; });
+    $('#in-sup').innerHTML = Object.entries(ENG.SUPPORTS).map(([k, v]) => `<option value="${k}">${v.label}</option>`).join('');
+    $('#barTable').innerHTML = '<thead><tr><th>Barra</th><th>Pulg.</th><th>d (mm)</th><th>A (mm²)</th><th>kg/m</th></tr></thead><tbody>' +
+      ENG.BARS.map(b => `<tr><td>${b.k}</td><td>${b.inch}</td><td class="n">${b.d}</td><td class="n">${b.A}</td><td class="n">${b.w.toFixed(3)}</td></tr>`).join('') + '</tbody>';
+
+    $$('[data-k]').forEach(el => {
+      const k = el.dataset.k;
+      const ev = (el.type === 'checkbox' || el.tagName === 'SELECT') ? 'change' : 'input';
+      el.addEventListener(ev, () => {
+        let v = el.type === 'checkbox' ? el.checked : el.value;
+        if (el.type === 'number') { v = parseFloat(v); if (!isFinite(v)) return; }
+        if (k === 'dmax') v = parseFloat(v);
+        S[k] = v;
+        if (k === 'support') applySupport();
+        if (k === 'bracedSel') { S.braced = v === '1'; S.support = 'custom'; }
+        if (k === 'k') S.support = 'custom';
+        if (k === 'nx' || k === 'ny') { S[k] = Math.max(2, Math.min(14, Math.round(v))); }
+        if (k === 'nCirc') { S[k] = Math.max(4, Math.min(40, Math.round(v))); }
+        update(el);
+      });
+    });
+    $$('[data-seg]').forEach(btn => btn.addEventListener('click', () => {
+      S[btn.dataset.seg] = btn.dataset.v;
+      if (btn.dataset.seg === 'shape' && S.shape === 'circ' && S.transType === 'spiral') fixSpiral();
+      update();
+    }));
+    $('#supAll').addEventListener('click', () => { S.sup = {}; for (let i = 1; i < S.nx - 1; i++) S.sup['X' + i] = true; for (let j = 1; j < S.ny - 1; j++) S.sup['Y' + j] = true; update(); });
+    $('#supAlt').addEventListener('click', () => { S.sup = {}; for (let i = 2; i < S.nx - 1; i += 2) S.sup['X' + i] = true; for (let j = 2; j < S.ny - 1; j += 2) S.sup['Y' + j] = true; update(); });
+    $('#supNone').addEventListener('click', () => { S.sup = {}; update(); });
+    $('#btnSuggest').addEventListener('click', () => { suggest(); update(); });
+    $('#btnReset').addEventListener('click', () => { S = clone(DEFAULT); renderComboInputs(); update(); V3.view('iso'); });
+    $('#btnCopy').addEventListener('click', copySummary);
+    $('#addCombo').addEventListener('click', () => { S.combos.push({ name: 'Combinación ' + (S.combos.length + 1), P: 1000, Mx: 100, My: 0, r12: 0.5 }); renderComboInputs(); update(); });
+    $('#in-tt').addEventListener('change', () => { if (S.transType === 'spiral') { fixSpiral(); update(); } });
+    // planta: clic en barras
+    const plan = $('#plan');
+    plan.addEventListener('click', e => {
+      const g = e.target.closest('[data-pair]');
+      if (!g || !g.dataset.pair) return;
+      const p = g.dataset.pair; S.sup = S.sup || {}; S.sup[p] = !S.sup[p]; update();
+    });
+    plan.addEventListener('keydown', e => {
+      if (e.key !== 'Enter' && e.key !== ' ') return;
+      const g = e.target.closest('[data-pair]');
+      if (!g || !g.dataset.pair) return;
+      e.preventDefault(); const p = g.dataset.pair; S.sup = S.sup || {}; S.sup[p] = !S.sup[p]; update();
+      const again = plan.querySelector(`[data-pair="${p}"]`); if (again) again.focus();
+    });
+    plan.addEventListener('mouseover', e => {
+      const g = e.target.closest('[data-pair]'); plan.querySelectorAll('.hl').forEach(n => n.classList.remove('hl'));
+      if (g && g.dataset.pair) plan.querySelectorAll(`[data-pair="${g.dataset.pair}"]`).forEach(n => n.classList.add('hl'));
+    });
+    plan.addEventListener('mouseleave', () => plan.querySelectorAll('.hl').forEach(n => n.classList.remove('hl')));
+  }
+  function applySupport() {
+    const p = ENG.SUPPORTS[S.support];
+    if (p && p.k != null) { S.k = p.k; S.braced = p.braced; S.bracedSel = p.braced ? '1' : '0'; }
+  }
+  function fixSpiral() {
+    const tb = ENG.bar(S.tieBar);
+    const Dc = S.D - 2 * S.cover, Ag = Math.PI * S.D * S.D / 4, Ach = Math.PI * Dc * Dc / 4;
+    const req = Math.max(0.45 * (Ag / Ach - 1) * S.fc / S.fyt, S.level === 'DES' ? 0.12 * S.fc / S.fyt : (S.level === 'DMO' ? 0.08 * S.fc / S.fyt : 0));
+    let s = Math.min(4 * tb.A / (Dc * req), 75 + tb.d);
+    s = Math.max(Math.floor(s / 5) * 5, Math.ceil((Math.max(25, 4 / 3 * S.dmax) + tb.d) / 5) * 5);
+    S.s1 = S.s2 = s; S.first = Math.max(10, Math.floor(s / 2 / 5) * 5);
+  }
+
+  /* ---------- Separaciones sugeridas según NSR-10 ---------- */
+  function limits(R) {
+    const sec = R.sec, lv = S.level, lu = S.lu * 1000;
+    const sGen = Math.min(16 * sec.dbMin, 48 * sec.dt, sec.minDim);
+    let s1 = sGen, s2 = sGen, lo = 0, loTxt = '', s1Txt = '', s2Txt = '';
+    if (lv === 'DES') {
+      const so = sec.shape === 'rect' ? Math.min(150, Math.max(100, 100 + (350 - (sec.hx || 0)) / 3)) : 150;
+      s1 = Math.min(sec.minDim / 4, 6 * sec.dbMin, so);
+      s2 = Math.min(6 * sec.dbMin, 150, sGen);
+      lo = Math.max(sec.maxDim, lu / 6, 450);
+      loTxt = 'máx(h; lu/6; 450)'; s1Txt = 'mín(b/4; 6db; so)'; s2Txt = 'mín(6db; 150)';
+    } else if (lv === 'DMO') {
+      s1 = Math.min(8 * sec.dbMin, 16 * sec.dt, sec.minDim / 3, 150);
+      s2 = Math.min(2 * s1, sGen);
+      lo = Math.max(lu / 6, sec.maxDim, 500);
+      loTxt = 'máx(lu/6; h; 500)'; s1Txt = 'mín(8db; 16dₑ; b/3; 150)'; s2Txt = '2·s₁';
+    } else {
+      s1 = sGen; s2 = sGen; lo = 0; s1Txt = s2Txt = 'mín(16db; 48dₑ; b)';
+    }
+    return { s1, s2, lo, sGen, loTxt, s1Txt, s2Txt };
+  }
+  function suggest() {
+    const R0 = ENG.run(S);
+    if (S.shape === 'circ' && S.transType === 'spiral') { fixSpiral(); return; }
+    const L = limits(R0);
+    const fl = v => Math.max(25, Math.floor(v / 5 + 1e-9) * 5);
+    S.s1 = fl(L.s1);
+    S.s2 = fl(Math.min(L.s2, L.sGen));
+    if (S.level === 'DMI') { S.s1 = fl(Math.min(L.s2, L.sGen) / 2 > 75 ? L.s2 / 2 : L.s2); }
+    S.lo = S.level === 'DMI' ? Math.ceil(R0.sec.maxDim / 50) * 50 : Math.ceil(L.lo / 50 - 1e-9) * 50;
+    S.first = Math.max(10, Math.floor(S.s1 / 2 / 5) * 5);
+  }
+
+  /* ---------- Ciclo principal ---------- */
+  function update(src) {
+    syncInputs(src);
+    try { R = ENG.run(S); } catch (err) { console.error(err); return; }
+    renderTiles(); renderRho(); renderNotes(); renderPlan(); renderPM(); renderComboResults(); renderDist(); renderWarnings(); renderStatus();
+    V3.schedule(R);
+    save();
+  }
+  function syncInputs(src) {
+    if (S.ecAuto) S.Ec = Math.round(4700 * Math.sqrt(S.fc));
+    $$('[data-k]').forEach(el => {
+      if (el === src) return;
+      const v = S[el.dataset.k];
+      if (el.type === 'checkbox') el.checked = !!v;
+      else el.value = (v === undefined || v === null) ? '' : v;
+    });
+    $('#in-ec').disabled = !!S.ecAuto;
+    $$('[data-seg]').forEach(b => b.setAttribute('aria-pressed', String(S[b.dataset.seg] === b.dataset.v)));
+    const rect = S.shape === 'rect', spiral = !rect && S.transType === 'spiral';
+    $$('.only-rect').forEach(n => { n.hidden = !rect; });
+    $$('.only-circ').forEach(n => { n.hidden = rect; });
+    $$('.not-spiral').forEach(n => { n.hidden = spiral; });
+    $$('.only-sway').forEach(n => { n.hidden = !!S.braced; });
+    $$('.pitch-lbl').forEach((n, i) => { n.textContent = spiral ? (i === 0 ? 'Paso s₁' : 'Paso s₂') : (i === 0 ? 's₁' : 's₂'); });
+    if (src && src.dataset && src.dataset.k === 'k') $('#in-sup').value = 'custom';
+  }
+
+  /* ---------- Indicadores ---------- */
+  function renderTiles() {
+    const sec = R.sec, cv = R.curves[S.dir];
+    const maxDC = R.res.length ? Math.max(...R.res.map(r => r.ratio)) : 0;
+    const sl = R.res.length ? R.res[0][S.dir].sl : null;
+    const nErr = R.warnings.filter(w => w.lvl === 'err').length;
+    const tiles = [
+      { k: 'Área bruta Ag', v: `${f0(sec.Ag / 100)} <small>cm²</small>`, s: sec.shape === 'rect' ? `${sec.b} × ${sec.h} mm` : `D = ${sec.D} mm` },
+      { k: 'Acero longitudinal', v: `${f0(sec.Ast)} <small>mm²</small>`, s: `${sec.bars.length} barras` },
+      { k: 'Cuantía ρg', v: `${(sec.rho * 100).toFixed(2)} <small>%</small>`, s: 'límites 1 % – 4 %', c: sec.rho < 0.01 || sec.rho > 0.04 ? 'bad' : 'ok' },
+      { k: 'φPn,max', v: `${f0(cv.phiPnmax)} <small>kN</small>`, s: `${cv.alpha.toFixed(2)}·φ·Po, Po = ${f0(cv.Po)} kN` },
+      { k: `φMn flexión pura (${S.dir})`, v: `${f1(cv.flex.phiM)} <small>kN·m</small>`, s: `balanceado: φMn = ${f1(cv.bal.phiM)}` },
+      { k: `k·lu/r (${S.dir})`, v: sl ? f1(sl.klr) : '–', s: sl ? (sl.slender ? 'esbelta: se magnifica' : `corta (límite ${f1(sl.lim)})`) : '', c: sl && sl.slender ? 'warn' : '' },
+      { k: 'D/C máximo', v: f2(maxDC), s: nErr ? `${nErr} requisito(s) sin cumplir` : 'todas las revisiones', c: maxDC > 1 || nErr ? 'bad' : 'ok' }
+    ];
+    $('#tiles').innerHTML = tiles.map(t => `<div class="tile ${t.c || ''}"><div class="k">${t.k}</div><div class="v">${t.v}</div><div class="s">${t.s}</div></div>`).join('');
+  }
+  function renderRho() {
+    const r = R.sec.rho * 100, pct = Math.min(100, r / 5 * 100);
+    const col = r < 1 || r > 4 ? 'var(--bad)' : 'var(--accent)';
+    $('#rhoMeter').innerHTML = `<div class="lbl">Cuantía longitudinal ρg = <b class="num" style="color:${col}">${r.toFixed(2)} %</b> · Ast = ${f0(R.sec.Ast)} mm²</div>
+      <div class="bar" style="margin-top:6px"><i style="width:${pct}%;background:${col}"></i><b style="left:20%"></b><b style="left:80%"></b></div>
+      <div class="lab"><span>0 %</span><span>1 %</span><span></span><span>4 %</span><span>5 %</span></div>`;
+  }
+  function renderNotes() {
+    const L = limits(R);
+    const spiral = R.sec.spiral;
+    let t;
+    if (spiral) {
+      const rs = 4 * R.sec.tie.A / (R.sec.Dc * R.lay.s1);
+      t = `Espiral: separación libre ${f0(R.lay.s1 - R.sec.dt)} mm (25–75 mm), ρs = ${(rs * 100).toFixed(2)} %.`;
+    } else if (S.level === 'DMI') {
+      t = `DMI: separación máxima ${f0(L.sGen)} mm = ${L.s1Txt} (C.7.10.5.2).`;
+    } else {
+      t = `${S.level}: lo ≥ <b>${f0(L.lo)} mm</b> = ${L.loTxt}; s₁ ≤ <b>${f0(L.s1)} mm</b> = ${L.s1Txt}; s₂ ≤ <b>${f0(L.s2)} mm</b> = ${L.s2Txt}.`;
+    }
+    $('#tieLimits').innerHTML = t;
+    const sl = R.res.length ? R.res[0][S.dir].sl : null;
+    if (sl) {
+      const sx = R.res[0].X.sl, sy = R.res[0].Y.sl;
+      $('#slNote').innerHTML = `r = ${f0(sx.r)} mm (X), ${f0(sy.r)} mm (Y) · k·lu/r = <b>${f1(sx.klr)}</b> (X), <b>${f1(sy.klr)}</b> (Y) · límite ${S.braced ? '34 − 12·M1/M2 ≤ 40' : '22'} (C.10.10.1). Ec = ${f0(R.mat.Ec)} MPa.`;
+    }
+  }
+
+  /* ---------- Planta ---------- */
+  function renderPlan() {
+    const sec = R.sec, svg = $('#plan');
+    const size = 400, m = 54;
+    const W = sec.shape === 'rect' ? sec.b : sec.D, H = sec.shape === 'rect' ? sec.h : sec.D;
+    const sc = Math.min((size - 2 * m) / W, (size - 2 * m) / H);
+    const cx = size / 2, cy = size / 2;
+    const X = x => cx + x * sc, Y = y => cy - y * sc;
+    let g = '';
+    if (sec.shape === 'rect') {
+      g += `<rect class="pl-conc" x="${X(-W / 2)}" y="${Y(H / 2)}" width="${W * sc}" height="${H * sc}"/>`;
+      const c = S.cover;
+      g += `<rect class="pl-cover" x="${X(-W / 2 + c)}" y="${Y(H / 2 - c)}" width="${(W - 2 * c) * sc}" height="${(H - 2 * c) * sc}"/>`;
+    } else {
+      g += `<circle class="pl-conc" cx="${cx}" cy="${cy}" r="${W / 2 * sc}"/>`;
+      g += `<circle class="pl-cover" cx="${cx}" cy="${cy}" r="${(W / 2 - S.cover) * sc}"/>`;
+    }
+    // eje de flexión
+    if (S.dir === 'X') {
+      g += `<line class="axis-l" x1="${X(-W / 2) - 16}" y1="${cy}" x2="${X(W / 2) + 16}" y2="${cy}"/><text class="axis-t" x="${X(W / 2) + 18}" y="${cy - 6}">Mx</text>`;
+    } else {
+      g += `<line class="axis-l" x1="${cx}" y1="${Y(H / 2) - 16}" x2="${cx}" y2="${Y(-H / 2) + 16}"/><text class="axis-t" x="${cx + 6}" y="${Y(H / 2) - 18}">My</text>`;
+    }
+    // estribos
+    const plan = ENG.tiePlan(sec, 0);
+    plan.forEach(t => {
+      const d = 'M' + t.pts.map(p => `${X(p[0]).toFixed(2)} ${Y(p[1]).toFixed(2)}`).join(' L');
+      const cls = t.type === 'hoop' ? (t.inner ? 'inner' : 'hoop') : (t.type === 'xtie' ? 'xtie' : 'hoop');
+      g += `<path class="pl-tie ${cls}" d="${d}" stroke-width="${Math.max(1.2, sec.dt * sc).toFixed(2)}"><title>${esc(t.name)}</title></path>`;
+    });
+    // barras
+    const B = sec.bars, N = B.length, bad = new Set();
+    if (sec.shape === 'rect') {
+      for (let n = 0; n < N; n++) { const a = B[n], b = B[(n + 1) % N]; if (!a.supported && !b.supported) { bad.add(a.id); bad.add(b.id); } }
+      B.forEach((o, n) => {
+        if (o.supported) return;
+        [B[(n + N - 1) % N], B[(n + 1) % N]].forEach(nb => {
+          if (nb.supported && Math.hypot(o.x - nb.x, o.y - nb.y) - (o.b.d + nb.b.d) / 2 > 150) bad.add(o.id);
+        });
+      });
+    }
+    B.forEach(o => {
+      const cls = ['pl-bar', o.supported ? 'sup' : 'free', bad.has(o.id) ? 'bad' : '', o.pair ? 'click' : ''].join(' ');
+      const r = o.b.d / 2 * sc;
+      const len = Math.hypot(o.x, o.y) || 1;
+      const lx = X(o.x) - o.x / len * (r + 9), ly = Y(o.y) + o.y / len * (r + 9);
+      const act = o.pair ? ` data-pair="${o.pair}" tabindex="0" role="button" aria-pressed="${o.supported}" aria-label="Barra ${o.id} ${o.b.k}, ${o.supported ? 'amarrada' : 'sin amarre'}"` : '';
+      g += `<g class="${cls}"${act}><circle cx="${X(o.x).toFixed(2)}" cy="${Y(o.y).toFixed(2)}" r="${Math.max(2.5, r).toFixed(2)}"/><title>Barra ${o.id}: ${o.b.k} (${o.b.d} mm) ${o.corner ? 'esquina' : (o.supported ? 'amarrada' : 'sin amarre')}</title></g>`;
+      g += `<text class="pl-id" x="${lx.toFixed(1)}" y="${ly.toFixed(1)}">${o.id}</text>`;
+    });
+    // cotas
+    const dimY = Y(-H / 2) + 26, dimX = X(-W / 2) - 26;
+    g += `<path class="dim" d="M${X(-W / 2)} ${dimY - 6} V${dimY + 6} M${X(W / 2)} ${dimY - 6} V${dimY + 6} M${X(-W / 2)} ${dimY} H${X(W / 2)}"/>`;
+    g += `<text class="dim-t" x="${cx}" y="${dimY + 16}">${sec.shape === 'rect' ? 'b = ' + W : 'D = ' + W} mm</text>`;
+    if (sec.shape === 'rect') {
+      g += `<path class="dim" d="M${dimX - 6} ${Y(H / 2)} H${dimX + 6} M${dimX - 6} ${Y(-H / 2)} H${dimX + 6} M${dimX} ${Y(H / 2)} V${Y(-H / 2)}"/>`;
+      g += `<text class="dim-t" transform="translate(${dimX - 10} ${cy}) rotate(-90)">h = ${H} mm</text>`;
+    }
+    g += `<text class="pm-lab" x="12" y="18">X →</text><text class="pm-lab" x="12" y="32">Y ↑</text>`;
+    svg.innerHTML = g;
+    // lista de estribos
+    const items = [];
+    if (sec.shape === 'circ') items.push(`<li><span class="sw" style="background:var(--tie)"></span><span class="mk">${sec.ties[0].name}</span><span>${sec.spiral ? 'Espiral continua' : 'Estribo circular'} ${S.tieBar} que abraza las ${N} barras</span></li>`);
+    else sec.ties.forEach(t => {
+      const col = t.type === 'hoop' ? (t.inner ? 'var(--tie2)' : 'var(--tie)') : 'var(--tie3)';
+      const what = t.type === 'hoop' ? (t.inner ? 'Estribo interior' : 'Estribo perimetral') : `Gancho suplementario ${t.dir === 'V' ? 'en Y' : 'en X'}`;
+      items.push(`<li><span class="sw" style="background:${col}"></span><span class="mk">${t.name}</span><span>${what} ${S.tieBar}, amarra barras ${t.bars.join(', ')}</span></li>`);
+    });
+    const free = B.filter(o => !o.supported).map(o => o.id);
+    if (sec.shape === 'rect') items.push(`<li><span class="sw"></span><span class="mk">Σ</span><span>${sec.ties.length} pieza(s) por nivel · ramas: ${sec.legsV} en Y, ${sec.legsH} en X · hx = ${f0(sec.hx)} mm${free.length ? ' · sin amarre: ' + free.join(', ') : ''}</span></li>`);
+    $('#tieList').innerHTML = items.join('');
+  }
+
+  /* ---------- Diagrama P–M ---------- */
+  function niceStep(range, n) {
+    const raw = range / n, p = Math.pow(10, Math.floor(Math.log10(raw))), r = raw / p;
+    return (r < 1.5 ? 1 : r < 3 ? 2 : r < 7 ? 5 : 10) * p;
+  }
+  let pmMap = [];
+  function renderPM() {
+    const dir = S.dir, cv = R.curves[dir], svg = $('#pm');
+    const VW = 640, VH = 470, ml = 64, mr = 18, mt = 16, mb = 46, pw = VW - ml - mr, ph = VH - mt - mb;
+    let Mmax = Math.max(...cv.nominal.map(p => p.M)), Pmax = cv.Po, Pmin = cv.Pnt;
+    R.res.forEach(r => { Mmax = Math.max(Mmax, isFinite(r[dir].Mc) ? r[dir].Mc : 0, r[dir].Mu); Pmax = Math.max(Pmax, r.P); Pmin = Math.min(Pmin, r.P); });
+    const xs = niceStep(Mmax * 1.08, 6), ys = niceStep((Pmax - Pmin) * 1.08, 8);
+    const x1 = Math.ceil(Mmax * 1.06 / xs) * xs, y0 = Math.floor(Pmin * 1.04 / ys) * ys, y1 = Math.ceil(Pmax * 1.03 / ys) * ys;
+    const X = m => ml + m / x1 * pw, Y = p => mt + (y1 - p) / (y1 - y0) * ph;
+    let g = '';
+    for (let v = 0; v <= x1 + 1e-9; v += xs) g += `<line class="pm-grid" x1="${X(v)}" y1="${mt}" x2="${X(v)}" y2="${mt + ph}"/><text class="pm-tick" x="${X(v)}" y="${mt + ph + 16}" text-anchor="middle">${f0(v)}</text>`;
+    for (let v = y0; v <= y1 + 1e-9; v += ys) g += `<line class="pm-grid" x1="${ml}" y1="${Y(v)}" x2="${ml + pw}" y2="${Y(v)}"/><text class="pm-tick" x="${ml - 6}" y="${Y(v) + 4}" text-anchor="end">${f0(v)}</text>`;
+    g += `<line class="pm-axis" x1="${ml}" y1="${Y(0)}" x2="${ml + pw}" y2="${Y(0)}"/><line class="pm-axis" x1="${ml}" y1="${mt}" x2="${ml}" y2="${mt + ph}"/>`;
+    g += `<text class="pm-lab" x="${ml + pw / 2}" y="${VH - 8}" text-anchor="middle">M${dir === 'X' ? 'x' : 'y'} (kN·m)</text>`;
+    g += `<text class="pm-lab" transform="translate(14 ${mt + ph / 2}) rotate(-90)" text-anchor="middle">P (kN), compresión +</text>`;
+    const pts = arr => arr.map(p => `${X(p.M).toFixed(1)},${Y(p.P).toFixed(1)}`).join(' ');
+    g += `<polygon class="pm-safe" points="${X(0)},${Y(cv.design[0].P)} ${pts(cv.design)} ${X(0)},${Y(cv.design[cv.design.length - 1].P)}"/>`;
+    g += `<polyline class="pm-nom" points="${pts(cv.nominal)}"/>`;
+    g += `<polyline class="pm-des" points="${pts(cv.design)}"/>`;
+    const tr = cv.design.filter(p => p.et >= cv.ety - 1e-12 && p.et <= 0.005 + 1e-12 && p.P > -1e9);
+    if (tr.length > 1) g += `<polyline class="pm-tr" points="${pts(tr)}"/>`;
+    // marcas y etiquetas sin traslapes
+    const placed = [];
+    const hit = bx => placed.some(p => !(bx.x1 < p.x0 || bx.x0 > p.x1 || bx.y1 < p.y0 || bx.y0 > p.y1));
+    const label = (text, px, py, prefs, cls, style) => {
+      const w = text.length * 6.2, h = 11;
+      let pick = null;
+      for (const [dx, dy] of prefs) {
+        const x = dx < 0 ? px + dx - w : px + dx, y = py + dy;
+        const bx = { x0: x - 1, y0: y - h, x1: x + w + 1, y1: y + 2 };
+        if (!hit(bx) && bx.x1 <= VW - 2 && bx.x0 >= ml + 2 && bx.y0 >= 2 && bx.y1 <= mt + ph) { pick = { x, y, bx }; break; }
+      }
+      if (!pick) { const [dx, dy] = prefs[0]; const x = dx < 0 ? px + dx - w : px + dx; pick = { x, y: py + dy, bx: { x0: x, y0: py + dy - h, x1: x + w, y1: py + dy } }; }
+      placed.push(pick.bx);
+      return `<text class="${cls}" x="${pick.x.toFixed(1)}" y="${pick.y.toFixed(1)}"${style ? ` style="${style}"` : ''}>${text}</text>`;
+    };
+    const dem = R.res.map(r => { const d = r[dir]; return { r, d, Mc: isFinite(d.Mc) ? d.Mc : x1 }; });
+    dem.forEach(o => placed.push({ x0: X(o.Mc) - 7, y0: Y(o.r.P) - 7, x1: X(o.Mc) + 7, y1: Y(o.r.P) + 7 }));
+    [[cv.bal.phiM, cv.bal.phiP], [cv.t5.phiM, cv.t5.phiP]].forEach(([m, p]) => placed.push({ x0: X(m) - 5, y0: Y(p) - 5, x1: X(m) + 5, y1: Y(p) + 5 }));
+    const around = [[8, -7], [8, 15], [-8, -7], [-8, 15], [8, -21], [8, 29], [-8, -21], [-8, 29], [8, -35], [-8, 43]];
+    g += `<circle class="pm-mk" cx="${X(cv.bal.phiM)}" cy="${Y(cv.bal.phiP)}" r="4"/><circle class="pm-mk" cx="${X(cv.t5.phiM)}" cy="${Y(cv.t5.phiP)}" r="4"/>`;
+    g += label(`φPn,max = ${f0(cv.phiPnmax)} kN`, X(0), Y(cv.phiPnmax), [[6, -6], [6, 14]], 'pm-mk-t');
+    g += label(`Po = ${f0(cv.Po)} kN`, X(0), Y(cv.Po), [[6, -6], [6, 14]], 'pm-mk-t', 'fill:var(--muted)');
+    g += label('εt = εty (φ 0.65)', X(cv.bal.phiM), Y(cv.bal.phiP), around, 'pm-mk-t');
+    g += label('εt = 0.005 (φ 0.90)', X(cv.t5.phiM), Y(cv.t5.phiP), around, 'pm-mk-t');
+    g += label(`Mo = ${f1(cv.flex.M)}`, X(cv.flex.M), Y(0), [[6, -6], [6, 14], [-6, -6], [-6, 14]], 'pm-mk-t', 'fill:var(--muted)');
+    // demanda
+    pmMap = [];
+    dem.forEach((o, i) => {
+      const r = o.r, d = o.d, ok = d.ratio <= 1, Mc = o.Mc;
+      if (d.sl.slender && Math.abs(Mc - d.Mu) > 0.05) {
+        g += `<circle class="pm-pt0" cx="${X(d.Mu)}" cy="${Y(r.P)}" r="4"/><line class="pm-arrow" x1="${X(d.Mu) + 4}" y1="${Y(r.P)}" x2="${X(Mc) - 6}" y2="${Y(r.P)}"/>`;
+      }
+      g += `<circle class="pm-pt ${ok ? 'ok' : 'bad'}" data-i="${i}" cx="${X(Mc)}" cy="${Y(r.P)}" r="6"/>`;
+      g += label(esc(r.name), X(Mc), Y(r.P), around, 'pm-pt-t');
+      pmMap.push({ i, x: X(Mc), y: Y(r.P), X, Y });
+    });
+    g += '<g id="pmHover"></g>';
+    svg.innerHTML = g;
+  }
+  function pmHover() {
+    const svg = $('#pm'), tip = $('#tip');
+    svg.addEventListener('mousemove', e => {
+      const t = e.target.closest('.pm-pt');
+      const hv = svg.querySelector('#pmHover');
+      if (!t) { tip.style.display = 'none'; if (hv) hv.innerHTML = ''; return; }
+      const r = R.res[+t.dataset.i], d = r[S.dir], cv = R.curves[S.dir];
+      const mp = pmMap.find(m => m.i === +t.dataset.i);
+      if (hv && mp && d.cap && d.cap.P) hv.innerHTML = `<line class="pm-ray" x1="${mp.X(0)}" y1="${mp.Y(0)}" x2="${mp.X(d.cap.M)}" y2="${mp.Y(d.cap.P)}"/><circle class="pm-cap" cx="${mp.X(d.cap.M)}" cy="${mp.Y(d.cap.P)}" r="4.5"/>`;
+      tip.innerHTML = `<b>${esc(r.name)}</b><div class="mono">Pu = ${f0(r.P)} kN · Mu = ${f1(d.Mu)} kN·m${d.sl.slender ? `<br>δ = ${f2(d.sl.delta)} → Mc = ${f1(d.Mc)} kN·m` : ''}<br>Capacidad a la misma e: φPn = ${f0(d.cap.P)} kN, φMn = ${f1(d.cap.M)} kN·m<br>φ = ${d.cap.phi ? d.cap.phi.toFixed(3) : '–'} · D/C = ${f2(d.ratio)}</div>`;
+      tip.style.display = 'block';
+      const x = Math.min(window.innerWidth - 300, e.clientX + 14), y = e.clientY + 14;
+      tip.style.left = x + 'px'; tip.style.top = y + 'px';
+      void cv;
+    });
+    svg.addEventListener('mouseleave', () => { tip.style.display = 'none'; const hv = svg.querySelector('#pmHover'); if (hv) hv.innerHTML = ''; });
+  }
+
+  /* ---------- Combinaciones ---------- */
+  function renderComboInputs() {
+    const tb = $('#combos tbody');
+    tb.innerHTML = S.combos.map((c, i) => `<tr data-row="${i}">
+      <td class="l"><input class="nm" type="text" data-ci="${i}" data-cf="name" value="${esc(c.name)}" aria-label="Nombre de la combinación ${i + 1}"></td>
+      <td><input type="number" step="10" data-ci="${i}" data-cf="P" value="${c.P}" aria-label="Pu ${i + 1}"></td>
+      <td><input type="number" step="5" data-ci="${i}" data-cf="Mx" value="${c.Mx}" aria-label="Mux ${i + 1}"></td>
+      <td><input type="number" step="5" data-ci="${i}" data-cf="My" value="${c.My}" aria-label="Muy ${i + 1}"></td>
+      <td><input class="r12" type="number" step="0.1" min="-1" max="1" data-ci="${i}" data-cf="r12" value="${c.r12}" aria-label="M1/M2 ${i + 1}"></td>
+      <td class="n" data-o="d"></td><td class="n" data-o="mc"></td><td class="n" data-o="pn"></td><td class="n" data-o="mn"></td>
+      <td class="n dc" data-o="dx"></td><td class="n dc" data-o="dy"></td><td class="n dc" data-o="db"></td><td data-o="st"></td>
+      <td><button class="x" type="button" data-del="${i}" aria-label="Eliminar combinación ${i + 1}" title="Eliminar">×</button></td></tr>`).join('');
+  }
+  function initCombos() {
+    const tb = $('#combos tbody');
+    tb.addEventListener('input', e => {
+      const el = e.target; if (!el.dataset.cf) return;
+      const i = +el.dataset.ci, f = el.dataset.cf;
+      if (f === 'name') S.combos[i].name = el.value;
+      else { const v = parseFloat(el.value); if (!isFinite(v)) return; S.combos[i][f] = v; }
+      update(el);
+    });
+    tb.addEventListener('click', e => {
+      const b = e.target.closest('[data-del]'); if (!b) return;
+      S.combos.splice(+b.dataset.del, 1); renderComboInputs(); update();
+    });
+  }
+  function renderComboResults() {
+    const rows = $$('#combos tbody tr');
+    if (rows.length !== R.res.length) { renderComboInputs(); return renderComboResults(); }
+    R.res.forEach((r, i) => {
+      const tr = rows[i], d = r[S.dir];
+      const set = (o, v, cls) => { const td = tr.querySelector(`[data-o="${o}"]`); td.innerHTML = v; if (cls !== undefined) td.className = td.className.replace(/\b(ok|bad)\b/g, '').trim() + ' ' + cls; };
+      set('d', d.sl.slender && r.P > 0 ? f2(d.sl.delta) : '1.00');
+      set('mc', f1(d.Mc));
+      set('pn', d.cap && d.cap.P ? f0(d.cap.P) : '–');
+      set('mn', d.cap && d.cap.M !== undefined ? f1(d.cap.M) : '–');
+      set('dx', f2(r.X.ratio), r.X.ratio > 1 ? 'bad' : 'ok');
+      set('dy', f2(r.Y.ratio), r.Y.ratio > 1 ? 'bad' : 'ok');
+      set('db', r.bi ? f2(r.bi.ratio) : '–', r.bi ? (r.bi.ratio > 1 ? 'bad' : 'ok') : '');
+      set('st', r.ratio <= 1 ? '<span class="chip ok">Cumple</span>' : '<span class="chip bad">No cumple</span>');
+    });
+    const bi = R.res.filter(r => r.bi);
+    $('#combNote').innerHTML = `Columnas δ, Mc, φPn y φMn para la flexión en ${S.dir}. φPn y φMn son la capacidad de diseño sobre la recta de excentricidad e = Mc/Pu.` +
+      (bi.length ? ` Biaxial: ${bi[0].bi.method}${bi.some(r => r.bi.method !== bi[0].bi.method) ? ' o interacción lineal si Pu < 0.1f′cAg' : ''}.` : '');
+  }
+
+  /* ---------- Estribos: alzado y distribución ---------- */
+  function renderDist() {
+    const lay = R.lay, sec = R.sec, L = lay.L;
+    const svg = $('#elev');
+    const top = 18, bot = 442, Hpx = bot - top, sc = Hpx / L;
+    const Z = z => bot - z * sc;
+    const x0 = 46, w = 54;
+    let g = `<defs><pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="var(--accent-soft)"/><line x1="0" y1="0" x2="0" y2="6" stroke="var(--accent)" stroke-width="1.4"/></pattern></defs>`;
+    g += `<rect class="el-col" x="${x0}" y="${top}" width="${w}" height="${Hpx}"/>`;
+    lay.zones.forEach(z => {
+      if (z.name.startsWith('Confinamiento')) g += `<rect class="el-zone" x="${x0}" y="${Z(z.z1)}" width="${w}" height="${(z.z1 - z.z0) * sc}"/>`;
+      if (z.splice) g += `<rect class="el-splice" x="${x0}" y="${Z(z.z1)}" width="${w}" height="${(z.z1 - z.z0) * sc}"/>`;
+    });
+    // barras
+    if (S.splice === 'lap') {
+      g += `<line class="el-bar" x1="${x0 + 10}" y1="${Z(0) + 10}" x2="${x0 + 10}" y2="${Z(L / 2 + lay.ls / 2)}"/><line class="el-bar2" x1="${x0 + 15}" y1="${Z(L / 2 - lay.ls / 2)}" x2="${x0 + 15}" y2="${Z(L) - 10}"/>`;
+      g += `<line class="el-bar" x1="${x0 + w - 10}" y1="${Z(0) + 10}" x2="${x0 + w - 10}" y2="${Z(L / 2 + lay.ls / 2)}"/><line class="el-bar2" x1="${x0 + w - 15}" y1="${Z(L / 2 - lay.ls / 2)}" x2="${x0 + w - 15}" y2="${Z(L) - 10}"/>`;
+    } else {
+      g += `<line class="el-bar" x1="${x0 + 10}" y1="${Z(0) + 10}" x2="${x0 + 10}" y2="${Z(L) - 10}"/><line class="el-bar" x1="${x0 + w - 10}" y1="${Z(0) + 10}" x2="${x0 + w - 10}" y2="${Z(L) - 10}"/>`;
+      g += `<rect x="${x0 + 7}" y="${Z(L / 2) - 5}" width="6" height="10" fill="var(--steel)"/><rect x="${x0 + w - 13}" y="${Z(L / 2) - 5}" width="6" height="10" fill="var(--steel)"/>`;
+    }
+    if (sec.spiral) {
+      let d = '', z = 0, k = 0;
+      lay.positions.forEach(p => { d += `M${x0 + 4} ${Z(p) + 2} L${x0 + w - 4} ${Z(p) - 2} `; k++; });
+      g += `<path class="el-tie" d="${d}"/>`;
+      void z;
+    } else {
+      lay.positions.forEach(p => { g += `<line class="el-tie" x1="${x0 + 4}" y1="${Z(p)}" x2="${x0 + w - 4}" y2="${Z(p)}"/>`; });
+    }
+    // cotas a la derecha
+    const xr = x0 + w + 8;
+    const dim = (z0, z1, t, col) => `<path class="dim" d="M${xr} ${Z(z0)} H${xr + 8} M${xr} ${Z(z1)} H${xr + 8} M${xr + 4} ${Z(z0)} V${Z(z1)}"/><text class="el-t2" x="${xr + 10}" y="${(Z(z0) + Z(z1)) / 2 + 4}" ${col ? `style="fill:${col}"` : ''}>${t}</text>`;
+    lay.zones.forEach(z => {
+      if ((z.z1 - z.z0) * sc < 14) return;
+      const lbl = z.name.startsWith('Confinamiento') ? `lo ${f0(z.z1 - z.z0)}` : (z.splice ? `trasl. ${f0(z.z1 - z.z0)}` : `${f0(z.z1 - z.z0)}`);
+      g += dim(z.z0, z.z1, lbl);
+    });
+    g += `<text class="el-t" x="${x0 - 6}" y="${Z(0) + 4}" text-anchor="end">0</text><text class="el-t" x="${x0 - 6}" y="${Z(L) + 4}" text-anchor="end">${f0(L)}</text>`;
+    g += `<text class="el-t" x="${x0 - 6}" y="${Z(L / 2) + 4}" text-anchor="end">${f0(L / 2)}</text>`;
+    svg.innerHTML = g;
+
+    // texto de distribución
+    const tb = S.tieBar;
+    const items = [];
+    const parts = [];
+    lay.zones.forEach((z, i) => {
+      const cls = z.name.startsWith('Confinamiento') ? '' : (z.splice ? 's' : 'c');
+      if (z.name === 'Confinamiento inferior') {
+        items.push(`<li><i class="${cls}"></i><div><b>${z.name}</b> (0 a ${f0(z.z1)} mm): primer estribo a <span class="mono">${f0(z.first)}</span> mm y <span class="mono">${z.count - 1} @ ${f0(z.s)}</span> mm.</div></li>`);
+        parts.push(`1@${f0(z.first)}`, `${z.count - 1}@${f0(z.s)}`);
+      } else if (z.name === 'Confinamiento superior') {
+        items.push(`<li><i class="${cls}"></i><div><b>${z.name}</b> (${f0(z.z0)} a ${f0(z.z1)} mm): <span class="mono">${z.count - 1} @ ${f0(z.s)}</span> mm y último estribo a <span class="mono">${f0(z.first)}</span> mm del nudo.</div></li>`);
+        parts.push(`${z.count - 1}@${f0(z.s)}`, `1@${f0(z.first)}`);
+      } else if (z.name === 'Confinamiento en toda la altura') {
+        items.push(`<li><i></i><div><b>${z.name}</b>: <span class="mono">${z.count} estribos @ ${f1(z.s)}</span> mm.</div></li>`);
+        parts.push(`1@${f0(lay.f)}`, `${z.count - 1}@${f0(z.s)}`);
+      } else {
+        items.push(`<li><i class="${cls}"></i><div><b>${z.name}</b> (${f0(z.z0)} a ${f0(z.z1)} mm): <span class="mono">${z.count} @ ${f0(z.s)}</span> mm (máximo ${f0(z.sMax)} mm).</div></li>`);
+        parts.push(`${z.count}@${f0(z.s)}`);
+      }
+      void i;
+    });
+    $('#dist').innerHTML = items.join('');
+    if (sec.spiral) {
+      const turns = lay.zones.reduce((s, z) => s + Math.max(0, z.z1 - z.z0) / z.s, 0);
+      $('#dist').innerHTML = `<li><i></i><div><b>Espiral continua ${tb}</b>: paso <span class="mono">${f0(lay.s1)}</span> mm en lo (${f0(lay.lo)} mm por extremo) y <span class="mono">${f0(lay.s2)}</span> mm en el centro.</div></li><li><i class="c"></i><div>1.5 vueltas adicionales de anclaje en cada extremo (C.7.10.4.4).</div></li>`;
+      $('#distText').textContent = `Espiral ${tb}: ${turns.toFixed(1)} vueltas + 2 × 1.5 de anclaje (lu = ${f0(L)} mm)`;
+    } else {
+      $('#distText').textContent = `E ${tb}: ${parts.join(' + ')} mm → ${lay.count} estribos (lu = ${f0(L)} mm)`;
+    }
+    const spl = R.spl;
+    $('#spliceNote').innerHTML = S.splice === 'lap'
+      ? `Traslapo clase B = 1.3·ℓd = <b class="num">${f0(spl.lsB)} mm</b> con ℓd = ${f0(spl.ld)} mm (C.12.2.2, barra ${R.sec.dbMax} mm). Traslapo a compresión de referencia: ${f0(spl.lsc)} mm (C.12.16.1).`
+      : 'Empalme mecánico a media altura: debe desarrollar 1.25·fy (C.12.14.3.2; en DES, tipo 2 de C.21.1.6).';
+    // despiece
+    const sch = R.sch;
+    $('#sched').innerHTML = `<thead><tr><th class="l">Marca</th><th class="l">Barra</th><th>Cant.</th><th>Long. (m)</th><th class="l">Forma</th><th>Peso (kg)</th></tr></thead><tbody>` +
+      sch.rows.map(r => `<tr><td class="l mono">${r.mark}</td><td class="l">${r.bar}</td><td class="n">${r.n}</td><td class="n">${r.len.toFixed(2)}</td><td class="l">${r.shape}</td><td class="n">${r.kg.toFixed(1)}</td></tr>`).join('') +
+      `</tbody><tfoot><tr><td class="l" colspan="5">Total · concreto ${sch.vol.toFixed(3)} m³ · ${f0(sch.ratio)} kg/m³</td><td class="n">${sch.total.toFixed(1)}</td></tr></tfoot>`;
+  }
+
+  /* ---------- Requisitos NSR-10 ---------- */
+  const LVL = { err: ['bad', 'No cumple'], warn: ['warn', 'Advertencia'], ok: ['ok', 'Cumple'], info: ['info', 'Nota'] };
+  function renderWarnings() {
+    const W = R.warnings;
+    const order = { err: 0, warn: 1, ok: 2, info: 3 };
+    const groups = {};
+    W.forEach(w => { (groups[w.group] = groups[w.group] || []).push(w); });
+    const gorder = ['Resistencia', 'Esbeltez', 'Refuerzo longitudinal', 'Refuerzo transversal', 'Detallado sísmico', 'Geometría', 'Materiales'];
+    const keys = Object.keys(groups).sort((a, b) => gorder.indexOf(a) - gorder.indexOf(b));
+    $('#wgroups').innerHTML = keys.map(k => {
+      const list = groups[k].slice().sort((a, b) => order[a.lvl] - order[b.lvl]);
+      return `<div class="wgroup"><h3>${k}</h3><ul class="wlist">${list.map(w => `<li class="${w.lvl}"><div><span class="chip ${LVL[w.lvl][0]}">${LVL[w.lvl][1]}</span><span class="cl">${w.clause}</span></div><div>${esc(w.text)}</div></li>`).join('')}</ul></div>`;
+    }).join('');
+    const c = l => W.filter(w => w.lvl === l).length;
+    $('#wcounts').innerHTML = `<span class="chip bad">${c('err')} no cumple</span><span class="chip warn">${c('warn')} advertencias</span><span class="chip ok">${c('ok')} cumple</span><span class="chip info">${c('info')} notas</span>`;
+  }
+  function renderStatus() {
+    const nErr = R.warnings.filter(w => w.lvl === 'err').length, nW = R.warnings.filter(w => w.lvl === 'warn').length;
+    const el = $('#status');
+    if (nErr) { el.className = 'status bad'; el.innerHTML = `NO CUMPLE <small>${nErr} requisito(s)</small>`; }
+    else if (nW) { el.className = 'status warn'; el.innerHTML = `CUMPLE <small>con ${nW} advertencia(s)</small>`; }
+    else { el.className = 'status ok'; el.innerHTML = 'CUMPLE <small>NSR-10</small>'; }
+    $('#badge3d').innerHTML = el.outerHTML.replace(' id="status"', '').replace(' role="status"', '');
+  }
+
+  /* ---------- Copiar resumen ---------- */
+  function copySummary() {
+    const sec = R.sec, cv = R.curves[S.dir];
+    const lines = [];
+    lines.push(`Columna ${sec.shape === 'rect' ? sec.b + ' x ' + sec.h : 'D ' + sec.D} mm, f'c = ${S.fc} MPa, fy = ${S.fy} MPa, ${S.level}`);
+    lines.push(`Refuerzo: ${sec.bars.length} barras (${sec.bc.k}${sec.bm.k !== sec.bc.k ? '/' + sec.bm.k : ''}), Ast = ${f0(sec.Ast)} mm2, rho = ${(sec.rho * 100).toFixed(2)} %`);
+    lines.push(`Estribos ${S.tieBar}: ${$('#distText').textContent}`);
+    lines.push(`phiPn,max = ${f0(cv.phiPnmax)} kN; k = ${S.k}, lu = ${S.lu} m`);
+    R.res.forEach(r => lines.push(`${r.name}: Pu = ${f0(r.P)} kN, Mux = ${f1(r.Mx)}, Muy = ${f1(r.My)} kN-m -> D/C X ${f2(r.X.ratio)}, Y ${f2(r.Y.ratio)}${r.bi ? ', biaxial ' + f2(r.bi.ratio) : ''}`));
+    R.warnings.filter(w => w.lvl === 'err' || w.lvl === 'warn').forEach(w => lines.push(`[${w.clause}] ${w.text}`));
+    const txt = lines.join('\n');
+    const btn = $('#btnCopy');
+    const done = ok => { btn.textContent = ok ? 'Resumen copiado' : 'No se pudo copiar'; setTimeout(() => { btn.textContent = 'Copiar resumen'; }, 1800); };
+    try { navigator.clipboard.writeText(txt).then(() => done(true), () => done(false)); } catch (e) { done(false); }
+  }
+
+  /* ---------- Vista 3D (Three.js) ---------- */
+  const V3 = (function () {
+    const wrap = $('#v3'), canvas = $('#c3d'), labEl = $('#lab3d');
+    const has = typeof window.THREE !== 'undefined';
+    let renderer, scene, camera, model, light, timer = null, last = null, labels = [];
+    const st = { az: Math.PI / 4, el: Math.atan(1 / Math.SQRT2), zoom: 1, tx: 0, ty: 0, tz: 0, radius: 2 };
+    if (!has) {
+      const fb = document.createElement('div'); fb.className = 'fallback';
+      fb.textContent = 'La vista 3D necesita conexión a internet para cargar Three.js. El cálculo y las demás vistas funcionan sin ella.';
+      wrap.appendChild(fb);
+      return { schedule() {}, view() {} };
+    }
+    const T = window.THREE;
+    try {
+      renderer = new T.WebGLRenderer({ canvas, antialias: true, alpha: true });
+    } catch (e) {
+      const fb = document.createElement('div'); fb.className = 'fallback'; fb.textContent = 'Este navegador no permite WebGL; la vista 3D no está disponible.'; wrap.appendChild(fb);
+      return { schedule() {}, view() {} };
+    }
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    scene = new T.Scene();
+    camera = new T.OrthographicCamera(-1, 1, 1, -1, -100, 100);
+    scene.add(new T.HemisphereLight(0xffffff, 0x52625e, 0.85));
+    light = new T.DirectionalLight(0xffffff, 0.75); camera.add(light); light.position.set(1, 2, 3); scene.add(camera);
+    model = new T.Group(); scene.add(model);
+
+    class Poly extends T.Curve {
+      constructor(p) { super(); this.p = p; this.c = [0]; for (let i = 1; i < p.length; i++) this.c.push(this.c[i - 1] + p[i].distanceTo(p[i - 1])); this.L = this.c[this.c.length - 1] || 1; }
+      getPoint(t, out) {
+        out = out || new T.Vector3(); const s = t * this.L; let i = 1;
+        while (i < this.c.length - 1 && this.c[i] < s) i++;
+        const a = this.p[i - 1], b = this.p[i], seg = (this.c[i] - this.c[i - 1]) || 1, u = (s - this.c[i - 1]) / seg;
+        return out.set(a.x + (b.x - a.x) * u, a.y + (b.y - a.y) * u, a.z + (b.z - a.z) * u);
+      }
+    }
+    const MM = 0.001;
+    const mat = (c, o) => new T.MeshStandardMaterial(Object.assign({ color: c, metalness: 0.55, roughness: 0.42 }, o || {}));
+    const M = {
+      bar: mat(0x6e7a76), up: mat(0x2f8a83), hoop: mat(0x7656cc), inner: mat(0x56409e), xtie: mat(0xa58ae6), coup: mat(0x2c3533)
+    };
+    function tubeFromPlan(pts, z0, rise, r, extra) {
+      let Ltot = 0; const cum = [0];
+      for (let i = 1; i < pts.length; i++) { Ltot += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]); cum.push(Ltot); }
+      const v = pts.map((p, i) => new T.Vector3(p[0] * MM, (z0 + rise * (cum[i] / (Ltot || 1))) * MM, -p[1] * MM));
+      const curve = new Poly(v);
+      return new T.TubeGeometry(curve, Math.max(24, Math.round(pts.length * (extra || 3))), r * MM, 8, false);
+    }
+    function cssVar(n, d) { const v = getComputedStyle(document.documentElement).getPropertyValue(n).trim(); return v || d; }
+    function addLabel(pos, text, cls) { const el = document.createElement('div'); el.className = 'lb ' + (cls || ''); el.textContent = text; labEl.appendChild(el); labels.push({ pos, el }); }
+    function clear() {
+      model.traverse(o => { if (o.geometry) o.geometry.dispose(); });
+      while (model.children.length) model.remove(model.children[0]);
+      labEl.innerHTML = ''; labels = [];
+    }
+    function build(R) {
+      last = R; clear();
+      const sec = R.sec, lay = R.lay, L = lay.L, rect = sec.shape === 'rect';
+      const showConc = $('#t-conc').checked, showUp = $('#t-up').checked;
+      const W = rect ? sec.b : sec.D, D = rect ? sec.h : sec.D;
+      // concreto
+      const concCol = new T.Color(cssVar('--muted', '#5c6a66'));
+      if (showConc) {
+        const g = rect ? new T.BoxGeometry(W * MM, L * MM, D * MM) : new T.CylinderGeometry(W / 2 * MM, W / 2 * MM, L * MM, 72, 1, false);
+        const m = new T.Mesh(g, new T.MeshStandardMaterial({ color: 0xbdc6c2, transparent: true, opacity: 0.12, depthWrite: false, side: T.DoubleSide, roughness: 1, metalness: 0 }));
+        m.position.y = L / 2 * MM; m.renderOrder = 10; model.add(m);
+        const e = new T.LineSegments(new T.EdgesGeometry(g, 20), new T.LineBasicMaterial({ color: concCol, transparent: true, opacity: 0.55 }));
+        e.position.y = L / 2 * MM; model.add(e);
+      }
+      // barras longitudinales
+      const cyl = (x, y, z0, z1, r, m) => {
+        const g = new T.CylinderGeometry(r * MM, r * MM, (z1 - z0) * MM, 14);
+        const me = new T.Mesh(g, m); me.position.set(x * MM, (z0 + z1) / 2 * MM, -y * MM); model.add(me); return me;
+      };
+      const stub = 250;
+      sec.bars.forEach(o => {
+        const r = o.b.d / 2;
+        if (S.splice === 'lap') {
+          const zt = L / 2 + lay.ls / 2, zb = L / 2 - lay.ls / 2;
+          cyl(o.x, o.y, -stub, Math.min(zt, L + stub), r, M.bar);
+          if (showUp) {
+            const len = Math.hypot(o.x, o.y) || 1, off = o.b.d * 1.02;
+            cyl(o.x - o.x / len * off, o.y - o.y / len * off, Math.max(zb, -stub), L + stub, r, M.up);
+          }
+        } else {
+          cyl(o.x, o.y, -stub, L + stub, r, M.bar);
+          cyl(o.x, o.y, L / 2 - 2.2 * o.b.d, L / 2 + 2.2 * o.b.d, r * 1.45, M.coup);
+        }
+      });
+      // estribos
+      const dt = sec.dt;
+      if (sec.spiral) {
+        const Rh = sec.D / 2 - sec.cover - dt / 2;
+        const pts = []; let z = 0, th = Math.PI / 2;
+        const zoneS = zz => { const zn = lay.zones.find(q => zz >= q.z0 - 1e-6 && zz <= q.z1 + 1e-6); return zn ? zn.s : lay.s2; };
+        const step = Math.PI / 18;
+        for (let k = 0; k < 54; k++) { pts.push(new T.Vector3(Rh * Math.cos(th) * MM, (dt / 2) * MM, -Rh * Math.sin(th) * MM)); th -= step; }
+        z = dt / 2;
+        while (z < L - dt / 2) { z += zoneS(z) * step / (2 * Math.PI); pts.push(new T.Vector3(Rh * Math.cos(th) * MM, Math.min(z, L - dt / 2) * MM, -Rh * Math.sin(th) * MM)); th -= step; }
+        for (let k = 0; k < 54; k++) { pts.push(new T.Vector3(Rh * Math.cos(th) * MM, (L - dt / 2) * MM, -Rh * Math.sin(th) * MM)); th -= step; }
+        model.add(new T.Mesh(new T.TubeGeometry(new Poly(pts), pts.length * 2, dt / 2 * MM, 8, false), M.hoop));
+      } else {
+        const cache = {};
+        const geomFor = (lvl) => {
+          const key = lvl % 2;
+          if (cache[key]) return cache[key];
+          const plan = ENG.tiePlan(sec, key);
+          cache[key] = plan.map(t => {
+            if (t.type === 'hoop') return { g: tubeFromPlan(t.pts, t.inner ? 1.1 * dt : 0, 1.15 * dt, dt / 2), m: t.inner ? M.inner : M.hoop };
+            if (t.type === 'xtie') return { g: tubeFromPlan(t.pts, (t.dir === 'V' ? -1.1 : -2.2) * dt, 0, dt / 2), m: M.xtie };
+            return { g: tubeFromPlan(t.pts, 0, 1.15 * dt, dt / 2, 1.5), m: M.hoop };
+          });
+          return cache[key];
+        };
+        lay.positions.forEach((z, lvl) => {
+          geomFor(lvl).forEach(o => { const me = new T.Mesh(o.g, o.m); me.position.y = z * MM; model.add(me); });
+        });
+      }
+      // cotas
+      const acc = new T.Color(cssVar('--accent', '#0d6e68'));
+      const lm = new T.LineBasicMaterial({ color: acc });
+      const seg = (a, b) => { const g = new T.BufferGeometry().setFromPoints([a, b]); model.add(new T.Line(g, lm)); };
+      const V = (x, y, z) => new T.Vector3(x * MM, z * MM, -y * MM);
+      const off = 120;
+      if (rect) {
+        seg(V(-W / 2, -D / 2 - off, L), V(W / 2, -D / 2 - off, L));
+        seg(V(-W / 2, -D / 2 - off + 30, L), V(-W / 2, -D / 2 - off - 30, L)); seg(V(W / 2, -D / 2 - off + 30, L), V(W / 2, -D / 2 - off - 30, L));
+        addLabel(V(0, -D / 2 - off, L), `b = ${W} mm`, 'acc');
+        seg(V(W / 2 + off, -D / 2, 0), V(W / 2 + off, D / 2, 0));
+        seg(V(W / 2 + off - 30, -D / 2, 0), V(W / 2 + off + 30, -D / 2, 0)); seg(V(W / 2 + off - 30, D / 2, 0), V(W / 2 + off + 30, D / 2, 0));
+        addLabel(V(W / 2 + off, 0, 0), `h = ${D} mm`, 'acc');
+      } else {
+        seg(V(-W / 2, -D / 2 - off, L), V(W / 2, -D / 2 - off, L));
+        addLabel(V(0, -D / 2 - off, L), `D = ${W} mm`, 'acc');
+      }
+      const xv = -W / 2 - off, yv = -D / 2;
+      seg(V(xv, yv, 0), V(xv, yv, L)); seg(V(xv - 30, yv, 0), V(xv + 30, yv, 0)); seg(V(xv - 30, yv, L), V(xv + 30, yv, L));
+      addLabel(V(xv, yv, L / 2), `lu = ${(L / 1000).toFixed(2)} m`, 'acc');
+      const xz = W / 2 + off, yz = -D / 2;
+      lay.zones.forEach(z => {
+        const conf = z.name.startsWith('Confinamiento');
+        if (!(conf || z.splice)) return;
+        const xx = z.splice ? xz + 90 : xz;
+        seg(V(xx, yz, z.z0), V(xx, yz, z.z1)); seg(V(xx - 25, yz, z.z0), V(xx + 25, yz, z.z0)); seg(V(xx - 25, yz, z.z1), V(xx + 25, yz, z.z1));
+        addLabel(V(xx, yz, (z.z0 + z.z1) / 2), conf ? `lo ${f0(z.z1 - z.z0)} · @${f0(z.s)}` : `traslapo ${f0(z.z1 - z.z0)} · @${f0(z.s)}`, 'tie');
+      });
+      const mid = lay.zones.find(z => z.name === 'Zona central');
+      if (mid) addLabel(V(xz, yz, (mid.z0 + mid.z1) / 2), `@${f0(mid.s)}`, 'tie');
+      const b0 = sec.bars[0];
+      const kinds = {}; sec.bars.forEach(o => { kinds[o.b.k] = (kinds[o.b.k] || 0) + 1; });
+      addLabel(V(b0.x, b0.y, L + stub), Object.entries(kinds).map(([k, n]) => `${n}${k}`).join(' + ') + (S.splice === 'lap' ? ' · L = ' + ((L + lay.ls) / 1000).toFixed(2) + ' m' : ''));
+      addLabel(V(rect ? -W / 2 : 0, rect ? D / 2 : D / 2, lay.positions[2] || lay.positions[0]), sec.spiral ? `Espiral ${S.tieBar}` : `${sec.ties ? sec.ties.map(t => t.name).join('+') : 'E1'} ${S.tieBar}`, 'tie');
+      $$('#lab3d .lb').forEach(n => { n.style.display = $('#t-lab').checked ? '' : 'none'; });
+      st.radius = Math.max(L, W, D) * MM * 0.58;
+      st.tx = 0; st.ty = L / 2 * MM; st.tz = 0;
+      draw();
+    }
+    function size() {
+      const w = wrap.clientWidth, h = wrap.clientHeight;
+      renderer.setSize(w, h, false);
+      const asp = w / Math.max(1, h), r = st.radius / st.zoom;
+      camera.left = -r * asp; camera.right = r * asp; camera.top = r; camera.bottom = -r; camera.updateProjectionMatrix();
+    }
+    function draw() {
+      size();
+      const d = 10, ce = Math.cos(st.el);
+      camera.position.set(st.tx + d * ce * Math.sin(st.az), st.ty + d * Math.sin(st.el), st.tz + d * ce * Math.cos(st.az));
+      camera.up.set(0, 1, 0);
+      if (Math.abs(st.el) > 1.55) camera.up.set(-Math.sin(st.az), 0, -Math.cos(st.az));
+      camera.lookAt(st.tx, st.ty, st.tz);
+      camera.updateMatrixWorld();
+      renderer.render(scene, camera);
+      const w = wrap.clientWidth, h = wrap.clientHeight, v = new T.Vector3();
+      labels.forEach(l => {
+        v.copy(l.pos).project(camera);
+        l.el.style.left = ((v.x + 1) / 2 * w) + 'px'; l.el.style.top = ((1 - v.y) / 2 * h) + 'px';
+      });
+    }
+    // interacción
+    let drag = null;
+    canvas.addEventListener('pointerdown', e => { drag = { x: e.clientX, y: e.clientY, pan: e.shiftKey || e.button === 2 }; canvas.setPointerCapture(e.pointerId); });
+    canvas.addEventListener('pointermove', e => {
+      if (!drag) return;
+      const dx = e.clientX - drag.x, dy = e.clientY - drag.y; drag.x = e.clientX; drag.y = e.clientY;
+      if (drag.pan) {
+        const k = 2 * st.radius / st.zoom / wrap.clientHeight;
+        const right = new T.Vector3().setFromMatrixColumn(camera.matrixWorld, 0), up = new T.Vector3().setFromMatrixColumn(camera.matrixWorld, 1);
+        st.tx += (-dx * right.x + dy * up.x) * k; st.ty += (-dx * right.y + dy * up.y) * k; st.tz += (-dx * right.z + dy * up.z) * k;
+      } else {
+        st.az -= dx * 0.008; st.el = Math.max(-1.56, Math.min(1.56, st.el + dy * 0.008));
+      }
+      setView(null); draw();
+    });
+    canvas.addEventListener('pointerup', () => { drag = null; });
+    canvas.addEventListener('contextmenu', e => e.preventDefault());
+    canvas.addEventListener('wheel', e => { e.preventDefault(); st.zoom = Math.max(0.3, Math.min(12, st.zoom * Math.pow(1.0015, -e.deltaY))); draw(); }, { passive: false });
+    canvas.addEventListener('dblclick', () => view('iso'));
+    if (window.ResizeObserver) new ResizeObserver(() => draw()).observe(wrap);
+    function setView(v) { $$('[data-view]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.view === v))); }
+    function view(v) {
+      st.zoom = 1; st.tx = 0; st.tz = 0; if (last) st.ty = last.lay.L / 2 * MM;
+      if (v === 'iso') { st.az = Math.PI / 4; st.el = Math.atan(1 / Math.SQRT2); }
+      if (v === 'front') { st.az = 0; st.el = 0; }
+      if (v === 'top') { st.az = 0; st.el = 1.56; if (last) { st.ty = last.lay.L * MM; st.zoom = Math.max(last.lay.L, last.sec.maxDim) / last.sec.maxDim * 0.8; } }
+      setView(v); draw();
+    }
+    $$('[data-view]').forEach(b => b.addEventListener('click', () => view(b.dataset.view)));
+    ['#t-conc', '#t-up'].forEach(id => $(id).addEventListener('change', () => last && build(last)));
+    $('#t-lab').addEventListener('change', () => { $$('#lab3d .lb').forEach(n => { n.style.display = $('#t-lab').checked ? '' : 'none'; }); });
+    const mo = new MutationObserver(() => last && build(last));
+    mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+    if (window.matchMedia) { const mq = window.matchMedia('(prefers-color-scheme: dark)'); if (mq.addEventListener) mq.addEventListener('change', () => last && build(last)); }
+    return {
+      schedule(R) { clearTimeout(timer); timer = setTimeout(() => build(R), last ? 220 : 0); },
+      view
+    };
+  })();
+
+  /* ---------- Arranque ---------- */
+  initControls();
+  initCombos();
+  renderComboInputs();
+  pmHover();
+  update();
+})();
+
+</script>
+</body>
+</html>
